@@ -12,7 +12,7 @@ test("shows the experience, the stack, the education and the languages", async (
   await expect(page.getByRole("navigation", { name: "Fil d’Ariane" })).toBeVisible();
 });
 
-for (const locale of ["fr", "en"] as const) {
+for (const locale of ["fr", "en", "es"] as const) {
   test(`offers the ${locale} resume as a one-file PDF download`, async ({ page, request }) => {
     await page.goto(`/${locale}/resume/`);
 

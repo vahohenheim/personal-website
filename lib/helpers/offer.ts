@@ -2,8 +2,9 @@ import { SERVICES } from "@/lib/constants/offer";
 import { type Locale } from "@/lib/i18n/config";
 import { type OfferTexts, type Price, type Service, type ServiceId } from "@/lib/models/offer";
 
-// The number formats of each language: `1 900 €` (narrow non-breaking spaces) and `€1,900`.
-const NUMBER_LOCALES: Record<Locale, string> = { fr: "fr-FR", en: "en-US" };
+// The number formats of each language: `1 900 €` (narrow non-breaking spaces), `€1,900` and
+// `1900 €` (Spanish groups thousands from five digits only: `19.000 €`).
+const NUMBER_LOCALES: Record<Locale, string> = { fr: "fr-FR", en: "en-US", es: "es-ES" };
 
 /** An amount in euros, without cents, in the typography of the language. */
 export const formatEuros = (amount: number, locale: Locale) =>

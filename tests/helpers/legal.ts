@@ -2,8 +2,9 @@ import { readFileSync } from "node:fs";
 import { toPlainText } from "@/lib/helpers/rich-text";
 
 /** The texts Valentin handed over, kept in the repository as the reference. */
-export const readLegalSource = (name: "cgv.fr.md" | "cgv.en.md" | "mentions-legales.fr.md") =>
-  readFileSync(`docs/legal-handoff/content/${name}`, "utf8");
+export const readLegalSource = (
+  name: "cgv.fr.md" | "cgv.en.md" | "cgv.es.md" | "mentions-legales.fr.md",
+) => readFileSync(`docs/legal-handoff/content/${name}`, "utf8");
 
 /**
  * TODO(e-invoicing): the sentence of the legal notice withheld from the page until Valentin

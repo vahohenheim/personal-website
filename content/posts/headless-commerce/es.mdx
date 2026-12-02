@@ -1,0 +1,336 @@
+{/* Spanish translation of fr.mdx, the reference, made on 2026-12-02 at Valentin's request, anonymised like the original. Protected: see content/posts/README.md. */}
+
+<Diagram
+  variant="hero"
+  src="/posts/headless-commerce/schema-architecture"
+  width={1040}
+  height={600}
+  alt="Arquitectura del front-end: el navegador pasa por Cloudflare (WAF, CDN), y después por la aplicación Next.js en Vercel, que reúne en el servidor cuatro fuentes: el back-end de e-commerce y el CMS en GraphQL, Algolia para la búsqueda y una pasarela Gravitee delante del ERP. El CMS avisa al front-end mediante un webhook en cada publicación."
+  caption="Un front-end que no posee ningún dato: reúne, en el servidor, lo que le dan cuatro servicios. Ningún token ni ninguna clave sale del servidor."
+/>
+
+<ProjectSheet
+  rows={[
+    [
+      "contexto",
+      "Renovación de un e-commerce B2B internacional, en un equipo de producto de una decena de personas",
+    ],
+    [
+      "rol",
+      "Ingeniero front-end durante seis meses, y después lead técnico front-end durante un año y medio",
+    ],
+    [
+      "alcance",
+      "Una base de código para seis tiendas: varios países, un sitio de exportación, un sitio para distribuidores",
+    ],
+    [
+      "stack",
+      "Next.js 16, React 19, TypeScript · GraphQL, urql, gql.tada · Contentful · Algolia · Gravitee · Vercel, Cloudflare",
+    ],
+    ["en cifras", "~70 páginas, ~1100 componentes, ~40 tipos de contenido, 17 locales"],
+  ]}
+  status="En línea"
+/>
+
+<Section n="01" label="contexto" title="Salir de un monolito">
+
+La empresa vendía a profesionales, en varios países, desde un e-commerce monolítico: el mismo back-end gestionaba el catálogo, los precios, los pedidos, y además renderizaba las páginas. Cada cambio en una tienda pasaba por él, y cada pico de tráfico también.
+
+La renovación separó las dos cosas. El back-end de e-commerce conserva la lógica de negocio y la expone en GraphQL; un front-end Next.js, desplegado aparte, renderiza las páginas. Llegué como ingeniero front-end, y después asumí el liderazgo técnico del front-end durante un año y medio, en un equipo de producto de una decena de personas: producto, diseño, back-end, front-end y QA.
+
+### Una base de código, seis tiendas
+
+Una sola aplicación sirve seis tiendas B2B: varios países, un sitio de exportación y un sitio para distribuidores, con diecisiete locales de enrutamiento. Es el dominio el que elige la tienda: el proxy lee el host, carga la configuración del sitio (catálogo, precios, medios de pago, consentimiento) y la conserva durante toda la petición.
+
+<Callout label="regla de la casa · la locale no es la tienda">
+  Diecisiete locales, nueve archivos de traducción y seis configuraciones no coinciden entre sí. La
+  locale solo elige el idioma; todo lo comercial depende de la configuración del sitio, nunca de la
+  locale.
+</Callout>
+
+</Section>
+
+<Section n="02" label="arquitectura" title="Un front-end, cuatro fuentes">
+
+El front-end no posee ningún dato. Los Server Components reúnen, en el servidor, el back-end de e-commerce en GraphQL para casi todo (catálogo, carrito, checkout, cuentas y empresas B2B, pedidos, ofertas de precio), el CMS en GraphQL para el contenido editorial, Algolia para la búsqueda y una pasarela de API delante del ERP para las facturas. Cloudflare filtra por delante, Vercel ejecuta, en una sola región cercana a los back-ends.
+
+La sesión cabe en una cookie cifrada, sin almacén en el servidor: token de cliente del back-end, tienda, permisos. Las cabeceras de autenticación solo se construyen en el servidor, y cada llamada indica si exige una sesión, si la acepta o si prescinde de ella.
+
+### Poner en caché datos, no páginas
+
+Precios, stock y visibilidad dependen del cliente conectado: casi todas las páginas se renderizan bajo demanda. Lo que se pone en caché son las llamadas. Cada servicio declara su etiqueta; una Server Action que modifica un dato invalida la suya con `updateTag`, y tres rutas protegidas purgan por objetivo, entre ellas la que llama el webhook de publicación del CMS. Una página de administración interna lanza esas purgas en todos los dominios a la vez.
+
+La trampa cabe en una línea: una caché por defecto es peligrosa para datos de sesión. Por eso cada lectura en caché dice qué la hace variar, grupo de clientes o tienda incluidos.
+
+### Un proxy compuesto en capas
+
+Siete middlewares se encadenan en `proxy.ts`: acceso protegido a los entornos de QA, redirección de autenticación, reescritura de las rutas de API, resolución del sitio por el dominio, redirecciones de las URL antiguas, mantenimiento, idiomas. El mantenimiento se controla sin desplegar: una bandera por dominio en Edge Config sirve una página 503. El orden importa, y está documentado.
+
+### La búsqueda, en el servidor
+
+Algolia se consulta únicamente desde el servidor, con un índice por tienda en lugar de por idioma. La configuración de las facetas viene del back-end de e-commerce, el estado de la búsqueda vive en la URL, y la caché de los resultados incluye lo que los hace variar, como el grupo de clientes. El catálogo personalizado descargable se apoya en las mismas búsquedas.
+
+</Section>
+
+<Section n="03" label="graphql" title="Tipos GraphQL sin generación de código">
+
+Dos esquemas GraphQL, el del back-end de e-commerce y el del CMS, y ningún paso de codegen, ninguna carpeta `generated/`. TypeScript infiere los tipos directamente a partir de las cadenas de consulta, con gql.tada.
+
+</Section>
+
+<Diagram
+  src="/posts/headless-commerce/schema-types"
+  width={1040}
+  height={440}
+  alt="Cadena de tipado: un script de introspección consulta el endpoint GraphQL y escribe schema.json, versionado; el plugin de TypeScript genera a partir de él graphql-env.d.ts; un loader por esquema da tipos a las consultas escritas en el código; cada fragmento se convierte en un tipo de negocio. La CI falla si una consulta deja de corresponder al esquema versionado."
+  caption="Del esquema al tipo de negocio. La introspección se relanza a mano cuando cambia el back-end; todo lo demás lo comprueba el compilador, en el editor y en la CI."
+/>
+
+<Section>
+
+### La introspección, a mano
+
+Un script por back-end envía la consulta de introspección completa al endpoint y escribe `schema.json`, versionado con el código. Se vuelve a lanzar cuando el back-end anuncia un cambio de esquema: la actualización del esquema se convierte en un commit, revisado como todo lo demás.
+
+### Un plugin de TypeScript para dos esquemas
+
+Los dos esquemas se declaran en el mismo plugin del `tsconfig.json`. El plugin (GraphQLSP) escribe junto a cada esquema un archivo de tipos de introspección, y ofrece autocompletado y errores en el editor, consulta a consulta.
+
+```jsonc
+"plugins": [
+  { "name": "next" },
+  {
+    "name": "gql.tada/ts-plugin",
+    "schemas": [
+      { "name": "commerce",
+        "schema": "./src/lib/commerce/graphql/schema.json",
+        "tadaOutputLocation": "./src/lib/commerce/graphql/graphql-env.d.ts" },
+      { "name": "cms",
+        "schema": "./src/lib/cms/graphql/schema.json",
+        "tadaOutputLocation": "./src/lib/cms/graphql/graphql-env.d.ts" }
+    ]
+  }
+]
+```
+
+Después, un loader por esquema vincula esos tipos a una función de consulta: `commerceGql` por un lado, y su equivalente para el CMS por otro.
+
+```ts
+// src/lib/commerce/graphql/loader.ts (uno por esquema)
+import { initGraphQLTada } from "gql.tada";
+import type { introspection } from "./graphql-env.js";
+
+export const commerceGql = initGraphQLTada<{ introspection: introspection }>();
+```
+
+### El fragmento como frontera
+
+Las consultas se escriben en los servicios, junto al código que las lee, y los fragmentos están colocalizados. El enmascaramiento de fragmentos es sistemático: cada fragmento tiene su función `parse` que lo desenmascara, convierte `null` en `undefined` y devuelve un tipo de negocio limpio. Los componentes nunca ven la forma en bruto de la API; si el back-end renombra un campo, solo cambia una función.
+
+```ts
+export const MoneyFragment = commerceGql(`
+  fragment Money on Money { currency value }
+`);
+
+export function parseMoney(data: FragmentOf<typeof MoneyFragment>) {
+  const money = readFragment(MoneyFragment, data);
+  return {
+    currency: nullsToUndefined(money.currency),
+    value: nullsToUndefined(money.value),
+  };
+}
+```
+
+<Callout label="concesión · el esquema versionado">
+  La CI (`tsc --noEmit`) garantiza que cada consulta corresponde al esquema versionado, no al
+  esquema desplegado. Si el back-end cambia sin avisar, nada lo detecta antes de la ejecución. Un
+  control programado que compare la introspección en línea con el archivo versionado es la pieza que
+  habría añadido después.
+</Callout>
+
+### Tres fuentes, tres maneras de fallar
+
+Un cliente GraphQL genérico sirve a los dos back-ends, cada uno con su estrategia de endpoint y de cabeceras. La política de errores, en cambio, difiere a propósito según lo que la página pueda soportar.
+
+</Section>
+
+<DecisionTable
+  columns={["fuente", "en caso de error", "por qué"]}
+  rows={[
+    [
+      "Back-end de e-commerce",
+      "Error tipado, interceptado por quien llama; un error de autorización invalida la sesión",
+      "Un carrito o un precio erróneos son peores que un error mostrado.",
+    ],
+    [
+      "CMS",
+      "Contenido vacío, nunca un error 500",
+      "La falta de un banner no debe tumbar una página de producto.",
+    ],
+    [
+      "Pasarela del ERP",
+      "Solo se interceptan códigos HTTP enumerados, y después un estado vacío",
+      "Todo lo que no está previsto sube y se ve.",
+    ],
+  ]}
+/>
+
+<Section>
+
+Cada llamada se cronometra con el nombre de su operación, y los registros siguen un formato que el pipeline de logs del back-end sabe leer. Nombrar las operaciones GraphQL no es una coquetería: es lo que hace legible una traza.
+
+</Section>
+
+<Section n="04" label="cms" title="Contentful, para que marketing publique por su cuenta">
+
+Marketing tenía que poder componer una página sin abrir un ticket. Una página es una colección de bloques: texto, llamada a la acción, carrusel, vídeo, cuadrículas, bento, pestañas de imágenes, línea de tiempo, cita, tarjetas, logotipos, banners informativos, modal. A eso se suman las páginas de marca y de compromiso, los artículos, las certificaciones. Una cuarentena de tipos de contenido en total, cada uno con su fragmento GraphQL, y contenidos filtrados por grupo de clientes y por tienda gracias a las etiquetas del CMS.
+
+### Del bloque al componente
+
+La función `parse` de cada fragmento añade un discriminante al bloque. Después, un despachador lo busca en tres registros cargados bajo demanda: los componentes de servidor, los componentes de cliente (renderizados dentro de `Suspense`) y los bloques compuestos que hacen su propia consulta. Un tipo desconocido muestra una alternativa, nunca un error: el CMS puede ir un paso por delante del front-end.
+
+</Section>
+
+<Diagram
+  src="/posts/headless-commerce/schema-cms"
+  width={1040}
+  height={440}
+  alt="Ciclo de publicación: marketing compone una página de bloques en Contentful, la previsualiza como borrador en el sitio y publica; el webhook llama a una ruta de purga protegida, que invalida la etiqueta del tipo de contenido; la siguiente lectura GraphQL obtiene la nueva versión, y el despachador renderiza cada bloque con su componente."
+  caption="Publicar sin ticket: un webhook por publicación, una etiqueta por tipo de contenido, y solo la parte afectada de la caché vuelve a empezar de cero."
+/>
+
+<Section>
+
+### Previsualizar y después publicar
+
+El borrador pasa por el Draft Mode de Next.js, activado por una ruta protegida, y la previsualización en directo se muestra en el iframe del CMS. Lo que más ajustes pidió: la cookie de previsualización y la política de seguridad del contenido, para que el sitio aceptara mostrarse dentro de la herramienta de marketing. Al publicar, el webhook llama a la ruta de purga con el tipo de contenido; un tipo no previsto responde 404 en lugar de vaciarlo todo.
+
+</Section>
+
+<Section n="05" label="erp" title="Gravitee, una pasarela delante del ERP">
+
+Las facturas, los pedidos pendientes y los PDF de las facturas vienen del ERP, expuesto mediante una pasarela Gravitee. Durante la migración del ERP, una tienda ya leía sus facturas en el ERP a través de la pasarela, y las demás todavía en el back-end de e-commerce.
+
+<PlusList>
+  <Plus title="Client credentials, solo en el servidor.">
+    El token OAuth identifica a la aplicación; el cliente se designa por su número de ERP, leído en
+    la sesión. Ninguna llamada sale del navegador.
+  </Plus>
+  <Plus title="Un token por petición.">
+    El token se memoiza con `cache()` de React: todos los servicios de un mismo renderizado
+    comparten una sola llamada al servidor de autorización.
+  </Plus>
+  <Plus title="Un contexto inyectado.">
+    `withGravitee(fn)` proporciona la configuración validada, el identificador del cliente y un
+    cliente ya autenticado. Un servicio nunca manipula un secreto.
+  </Plus>
+  <Plus title="Errores elegidos.">
+    El cliente solo intercepta la lista de códigos HTTP que se le da; para esos, la interfaz muestra
+    un estado vacío. El resto sube.
+  </Plus>
+</PlusList>
+
+### Migrar sitio a sitio
+
+Las páginas no llaman ni a la pasarela ni al back-end de e-commerce: llaman a un módulo de dominio, de facturas o de pedidos pendientes, que elige la fuente según la configuración del sitio y armoniza los vocabularios, ya que los tipos de documento no se llaman igual de un back-end a otro. Pasar una tienda al ERP es cambiar su configuración, no sus páginas.
+
+</Section>
+
+<PullQuote>Una migración se hace detrás de una interfaz, no en las páginas.</PullQuote>
+
+<Section n="06" label="infra" title="Cloudflare delante, Vercel detrás">
+
+<PlusList>
+  <Plus title="Un WAF al que el front-end debe satisfacer.">
+    Las Server Actions son simples POST sobre la URL de la página. Para dejarlas pasar el
+    cortafuegos sin abrirlas a todos los robots, el navegador añade una cabecera que espera una
+    regla del WAF. Es un filtro contra robots, asumido como tal, no una autenticación.
+  </Plus>
+  <Plus title="Trazas de extremo a extremo.">
+    OpenTelemetry propaga el contexto de traza hasta el back-end de e-commerce. En una página de
+    producto lenta, la traza mostró que el tiempo se iba en la llamada al back-end, no en el
+    renderizado: el lugar correcto donde buscar.
+  </Plus>
+  <Plus title="Imágenes servidas por el DAM.">
+    Un loader de `next/image` traduce ancho, alto y calidad a parámetros del servicio de imágenes,
+    en WebP por defecto.
+  </Plus>
+  <Plus title="PDF generados en el servidor.">
+    Fichas técnicas y catálogos personalizados, guardados en Vercel Blob, con límite de frecuencia y
+    purgados cada noche.
+  </Plus>
+  <Plus title="Exportaciones para los compradores.">
+    Pedidos, carrito, facturas y ofertas de precio en CSV o en Excel.
+  </Plus>
+</PlusList>
+
+</Section>
+
+<Section n="07" label="liderazgo" title="El papel de lead front-end">
+
+Durante un año y medio, el código fue solo una parte del trabajo. El resto cabe en una idea: hacer que el equipo fuera autónomo en el front-end, y que el front-end fuera legible para el resto del equipo.
+
+<PlusList>
+  <Plus title="Prácticas comunes.">
+    Guidelines técnicas, revisión de código, convenciones de commit, lint estricto, y una guía
+    interna con sus recuadros de «trampa» y «patrón» para que cada regla tenga su razón.
+  </Plus>
+  <Plus title="Una puesta en producción legible.">
+    GitFlow con herramientas, versión y changelog generados al hacer merge, entornos de QA, review
+    apps efímeras, una puerta de decisión antes de cada puesta en producción y un camino de hotfix
+    documentado.
+  </Plus>
+  <Plus title="Contratar y hacer crecer.">
+    Contratación, onboarding, y un desarrollador acompañado hasta convertirse en el relevo del
+    front-end.
+  </Plus>
+  <Plus title="Hacer de puente.">
+    Entre producto, diseño, marketing y back-end: defender las restricciones de cada uno, y
+    encontrar el compromiso que las hace convivir, sobre todo en las decisiones de diseño.
+  </Plus>
+  <Plus title="Llevar los temas transversales.">
+    Actualizaciones de versión mayores de Next.js preparadas con una guía, análisis de los costes de
+    alojamiento, diagnóstico de la caché, reglas del WAF, observabilidad, pago, estudio de un centro
+    de notificaciones.
+  </Plus>
+  <Plus title="Transmitir.">
+    Antes de irme, un traspaso por escrito: lo que yo llevaba (CMS, alojamiento, pasarela, puestas
+    en producción), a quién, y cómo.
+  </Plus>
+</PlusList>
+
+</Section>
+
+<Stats
+  items={[
+    ["duración", "2 años"],
+    ["como lead", "1 año ½"],
+    ["tiendas", "6"],
+    ["locales", "17"],
+    ["tipos de contenido", "~40"],
+  ]}
+/>
+
+<Section n="08" label="balance" title="Lo que me llevo">
+
+<PlusList>
+  <Plus title="Inferir en lugar de generar.">
+    Menos herramientas, tipos siempre alineados con las consultas; a cambio, hay que vigilar el
+    esquema de referencia.
+  </Plus>
+  <Plus title="Una frontera por fuente.">
+    Fragmentos convertidos, módulo de dominio, política de errores propia de cada back-end: una
+    fuente puede cambiar sin que las páginas se enteren.
+  </Plus>
+  <Plus title="Poner en caché datos, no páginas,">
+    en cuanto el cliente está conectado. Y decir, para cada lectura, qué la hace variar.
+  </Plus>
+  <Plus title="Liderar es, sobre todo, escribir.">
+    Guidelines, documentación, procesos de puesta en producción, traspaso: lo que queda cuando ya no
+    se está en la sala.
+  </Plus>
+</PlusList>
+
+Artículo anonimizado: no figuran ni la empresa, ni sus clientes, ni su facturación.
+
+</Section>

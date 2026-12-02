@@ -1,8 +1,7 @@
 import { ImageResponse } from "next/og";
 import { loadGeist, loadGeistMono } from "@/lib/helpers/og-fonts";
+import { DICTIONARIES } from "@/lib/i18n/all-dictionaries";
 import { hasLocale, LOCALES } from "@/lib/i18n/config";
-import en from "@/locales/en";
-import fr from "@/locales/fr";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -11,8 +10,6 @@ export const alt = "Valentin Bourreau";
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }
-
-const DICTIONARIES = { en, fr };
 
 /** Sharing image, in day mode: breadcrumb, title, status line. See the design charter. */
 export default async function OpenGraphImage({ params }: { params: Promise<{ locale: string }> }) {

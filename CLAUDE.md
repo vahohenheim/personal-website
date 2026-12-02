@@ -2,7 +2,7 @@
 
 # personal-website
 
-Personal website of Valentin Bourreau (`valentinbourreau.com`): a home page, an online resume, a services page with prices, a legal notice and the general terms of service, in French and English, generated at build time, plus a contact form for leads stored in Neon and forwarded to lotus (Valentin's private management app), a private admin area (leads and audience figures) and two daily crons (copy of Vercel Web Analytics to Neon, retry of the leads lotus has not confirmed). Next.js 16.
+Personal website of Valentin Bourreau (`valentinbourreau.com`): a home page, an online resume, a services page with prices, a legal notice and the general terms of service, in French, English and Spanish, generated at build time, plus a contact form for leads stored in Neon and forwarded to lotus (Valentin's private management app), a private admin area (leads and audience figures) and two daily crons (copy of Vercel Web Analytics to Neon, retry of the leads lotus has not confirmed). Next.js 16.
 
 This file holds the working rules. The explanations are in [docs/](docs/README.md): start there.
 
@@ -35,7 +35,7 @@ The same goes for the two other entry points: keep [README.md](README.md) true (
 - On the server, read the locale and the texts with `getLocale()` and `getDictionary()` (`@/lib/i18n/dictionaries`). Do not pass `locale` down as a prop between Server Components, and do not read `params` for it.
 - Client Components receive the locale or their texts as props, or through a context when no props are available.
 - Internal links always carry the locale and a trailing slash: ``href={`/${locale}/resume/`}``.
-- `locales/en.ts` and `locales/fr.ts` keep exactly the same keys; the type check enforces it.
+- `locales/en.ts`, `locales/fr.ts` and `locales/es.ts` keep exactly the same keys; the type check and a unit test enforce it. The language links of the header follow `LOCALE_LINK_ORDER` and `LOCALE_LINK_LABELS` in `lib/i18n/config.ts`.
 - Texts rendered with `dangerouslySetInnerHTML` must come from the `locales/` files only. Never pass external data through them.
 - Details: [docs/architecture/i18n.md](docs/architecture/i18n.md).
 
@@ -53,7 +53,7 @@ The same goes for the two other entry points: keep [README.md](README.md) true (
 
 ## Content
 
-- The texts of the home page and the resume are in `locales/content/fr.ts` and `en.ts`, typed by `lib/models/content.ts`. French is the reference and follows the brief word for word ([docs/redesign/brief.md](docs/redesign/brief.md)); English mirrors it entry for entry. Do not reword them without Valentin.
+- The texts of the home page and the resume are in `locales/content/fr.ts`, `en.ts` and `es.ts`, typed by `lib/models/content.ts`. French is the reference and follows the brief word for word ([docs/redesign/brief.md](docs/redesign/brief.md)); English and Spanish mirror it entry for entry. Do not reword them without Valentin.
 - One title everywhere ("Ingénieur front-end senior"). "Freelance" is a status shown apart. No stated objective, no level labels, no framework versions in the hero.
 - French typography: `’`, a non-breaking space (written `\u00a0`) before `: ; ! ?` and between a number and its unit, `–` in ranges, `→` in changelog dates, real lists.
 - Never hardcode a visible text in a component.
@@ -68,15 +68,15 @@ The same goes for the two other entry points: keep [README.md](README.md) true (
 - Structured data describes only what is visible on the page, and is generated from the data and the dictionaries, never written by hand.
 - One `Person` and one `WebSite` node for the whole site, referenced by `@id`. `WebSite` on the home page only. A `BreadcrumbList` on every page except the home page.
 - Meta descriptions stay under 155 characters.
-- The legal page (`/legal/`) describes how visitor data is handled. Adding, removing or changing anything that touches it (analytics, a resource from another origin, a form, a cookie) updates its texts in both languages and its `updatedAt`.
-- The legal texts (`locales/legal/`) follow the handoff in `docs/legal-handoff/content/` word for word, with French typography added; a test compares them. The terms of service (`/cgv/`) exist in French and in English: `cgv.en.md` is the single source of the English text (lotus reuses it for English quotes), and the French version prevails (article 20). A new version of the terms adds its PDFs in `public/cgv/` (`cgp-<version>.pdf`, `cgp-<version>-en.pdf`, the English one printed by `npm run cgv:pdf -- en`) and never replaces one, because a signed quote refers to a version. Details: [docs/features/legal-pages.md](docs/features/legal-pages.md).
+- The legal page (`/legal/`) describes how visitor data is handled. Adding, removing or changing anything that touches it (analytics, a resource from another origin, a form, a cookie) updates its texts in every language and its `updatedAt`.
+- The legal texts (`locales/legal/`) follow the handoff in `docs/legal-handoff/content/` word for word, with French typography added; a test compares them. The terms of service (`/cgv/`) exist in French, English and Spanish: `cgv.en.md` is the single source of the English text (lotus reuses it for English quotes), `cgv.es.md` of the Spanish one, and the French version prevails (article 20). A new version of the terms adds its PDFs in `public/cgv/` (`cgp-<version>.pdf`, `cgp-<version>-en.pdf`, `cgp-<version>-es.pdf`, the translated ones printed by `npm run cgv:pdf -- en` and `-- es`) and never replaces one, because a signed quote refers to a version. Details: [docs/features/legal-pages.md](docs/features/legal-pages.md).
 - A generated file served at the root without an extension (`/apple-icon`) must be excluded in the `matcher` of `proxy.ts`.
 - A post is an MDX file in `content/posts/<slug>/<locale>.mdx`, its images in `public/posts/<slug>/` (WebP at 2x; a `src` without extension is a `-jour`/`-nuit` pair), an entry in `POSTS` (`lib/constants/posts.ts`, plain data, most recent first) and its loader in `POST_BODIES` (`lib/constants/post-bodies.ts`). Reading time, word count and summary are computed from the MDX source, never written. A slug never changes once published. Valentin writes the posts: never publish a text under his name that he did not write, and never reword one.
 - A post uses only the components registered in `mdx-components.tsx` (`components/post-*/`, Server Components, props documented in `docs/features/posts.md`); a test checks every MDX file against them and against its images.
 - `draft: true` shows a post in development and on Vercel previews (`VERCEL_ENV=preview`), never in production, and never in the sitemap or the feed.
 - `visibility: "protected"` puts a post online behind a password: listed nowhere, `noindex`, its page, sharing image and images gated by `proxy.ts` (two literal `matcher` lines per post, checked by a test) with a signed cookie (`PROTECTED_POSTS_PASSWORD`, `PROTECTED_POSTS_SECRET`). Nothing sent to the browser on another page may name it. Making it public is removing `visibility`.
 - The image optimizer is limited to the portrait (`images.localPatterns`): post images are served unoptimized, so that the optimizer never reads a protected image.
-- The resume PDFs (`public/cv-fr.pdf`, `public/cv-en.pdf`) are printed from `/[locale]/resume/print/` by `npm run build && npm run cv:pdf` and committed. Regenerate them after any change to the resume content; each must stay on one A4 page.
+- The resume PDFs (`public/cv-fr.pdf`, `public/cv-en.pdf`, `public/cv-es.pdf`) are printed from `/[locale]/resume/print/` by `npm run build && npm run cv:pdf` and committed. Regenerate them after any change to the resume content; each must stay on one A4 page.
 - Details and the checklist: [docs/features/pages.md](docs/features/pages.md), [docs/features/seo.md](docs/features/seo.md), [docs/features/posts.md](docs/features/posts.md), [docs/features/resume-pdf.md](docs/features/resume-pdf.md).
 
 ## Components
@@ -106,7 +106,7 @@ The same goes for the two other entry points: keep [README.md](README.md) true (
 - Audience figures are read from Neon, never live from Vercel: the daily cron (`vercel.json`) copies them because Vercel keeps one month only. Only aggregated counts are stored. The snapshot must stay idempotent.
 - A cron route lives under `/api/cron/`, starts with `isCronAuthorized` (`lib/cron/auth.ts`), which checks `Authorization: Bearer <CRON_SECRET>` in constant time and is closed without the variable, and is declared in `vercel.json`.
 - `LEADS_MEMORY_STORE=1` forces the in-memory stores: use it to test a production build locally, because `.env.local` points to the production database.
-- Any change to what is collected, stored or sent to a provider updates the legal page in both languages.
+- Any change to what is collected, stored or sent to a provider updates the legal page in every language.
 - Details: [docs/features/contact-form.md](docs/features/contact-form.md), [docs/features/admin.md](docs/features/admin.md), [docs/features/analytics.md](docs/features/analytics.md), [docs/features/conversion.md](docs/features/conversion.md), [docs/features/lotus-sync.md](docs/features/lotus-sync.md), [docs/database/neon.md](docs/database/neon.md).
 
 ## Code style
@@ -130,6 +130,7 @@ Listed in [docs/operations/runbook.md](docs/operations/runbook.md#known-issues).
 
 **Rule:** every request handled through Claude Code is recorded here, in the same change, as **one line** (date, request, main files), most recent first. Then update the pages of `docs/` concerned: create a page if none covers the topic, and update the index `docs/README.md` and the `last_updated` field. The detail goes in `docs/`, not here, because this file is read at every session.
 
+- 2026-12-02 — Spanish version of the site, at Valentin's request: `es` added to the locales (config, proxy matcher, Open Graph), header language switch rebuilt for three languages (`fr · en · es`, current one not linked, fallbacks per target), every text translated from the French reference (dictionary, home and resume, offer, legal notice, terms of service with their Markdown source and a Spanish PDF, the four posts and the draft), Spanish formats (prices `es-ES`, long dates "17 de octubre de 2026"), `cv-es.pdf` on one page, shared `DICTIONARIES` map; leads in Spanish forwarded to lotus without their locale, which lotus refuses; `cgv:pdf` now measures pages with their footer filled; tests in every language; version 2.13.0 (`lib/i18n/`, `proxy.ts`, `components/header/`, `locales/**/es.ts`, `locales/**/*.es.ts`, `content/posts/*/es.mdx`, `lib/constants/{posts,post-bodies,terms}.ts`, `lib/lotus/forward.ts`, `scripts/`, `public/cv-es.pdf`, `public/cgv/cgp-1.1-es.pdf`, `tests/`) → [docs/architecture/i18n.md](docs/architecture/i18n.md#adding-a-locale), [docs/features/legal-pages.md](docs/features/legal-pages.md), [docs/features/lotus-sync.md](docs/features/lotus-sync.md).
 - 2026-11-14 — Web regulatory check (age at sign-up, Google Fonts, session replay, marketing e-mails, three-click cancellation, legal notice): five points met or not applicable; then, at Valentin's request, his phone number added to the publisher card of the legal notice in both languages and to the handoff source; version 2.12.4 (`docs/audits/`, `locales/legal/notice.*.ts`, `docs/legal-handoff/content/mentions-legales.fr.md`, `lib/constants/pages.ts`, `tests/unit/legal-content.test.ts`, `docs/releases/v2.12.4.md`) → [docs/audits/2026-11-14-web-regulatory-check.md](docs/audits/2026-11-14-web-regulatory-check.md).
 - 2026-11-04 — Contact form GDPR notice (controller Valentin Bourreau EI, purpose, retention of 3 years after the last exchange, rights, link to the legal page) and "Valentin Bourreau EI · siren 130 933 922" in every footer, both languages, e2e tests, version 2.12.3 (`locales/fr.ts`, `locales/en.ts`, `components/site-footer/site-footer.tsx`, `tests/e2e/`, `docs/releases/v2.12.3.md`) → [docs/features/contact-form.md](docs/features/contact-form.md), [docs/features/pages.md](docs/features/pages.md).
 - 2026-11-04 — LinkedIn link of the site moved from the personal profile to the `valentinbourreau` company page (home contact links, error page, `sameAs` of the structured data), version 2.12.2 (`lib/constants/social-network.ts`, `docs/releases/v2.12.2.md`) → [docs/features/seo.md](docs/features/seo.md).

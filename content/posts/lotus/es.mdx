@@ -1,0 +1,371 @@
+{/* Spanish translation of fr.mdx, the reference, made on 2026-12-02 at Valentin's request. Same components and images; alt texts and captions translated. */}
+
+<Shot
+  src="/posts/lotus/ecran-tableau"
+  width={1280}
+  height={900}
+  variant="hero"
+  alt="Tablero de lotus: facturación cobrada, importe pendiente de cobro, importe que apartar para la seguridad social (URSSAF), tareas del momento y últimos leads."
+  caption="El tablero. Los clientes, los importes y los leads son los del conjunto de demostración: todos ficticios."
+/>
+
+<ProjectSheet
+  rows={[
+    ["rol", "Producto, reglas de negocio, especificaciones, diseño, desarrollo."],
+    ["periodo", "Octubre de 2026 · construido en dos días, 11–12 oct."],
+    ["plataforma", "Web, instalable en el teléfono, un solo usuario"],
+    [
+      "stack",
+      "Next.js 16, Tailwind v4, shadcn/ui · Drizzle, Neon · Better Auth · Vercel Blob, Resend, react-pdf · API de Claude",
+    ],
+    [
+      "en cifras",
+      "42 commits, ~25 000 líneas de TypeScript, 306 pruebas unitarias, 84 recorridos de extremo a extremo, 47 decisiones anotadas",
+    ],
+  ]}
+  status="En línea"
+/>
+
+<Section n="01" label="contexto" title="Una herramienta en lugar de cinco">
+
+En octubre de 2026 dejé mi puesto de lead front-end para convertirme en ingeniero front-end freelance, como microempresa (el régimen de autónomo francés), justo cuando me iba un año a América Latina. Necesitaba un único lugar para saber cómo voy, que se pudiera usar desde un ordenador o desde un teléfono, con red o casi sin ella.
+
+Lo que quería controlar: la facturación cobrada y lo que queda por debajo de los límites, las cotizaciones que apartar, los vencimientos de la URSSAF y de Hacienda recordados en mi agenda, facturas limpias hechas a partir de lo que realmente entregué, los leads llegados por el formulario de mi sitio, un vínculo continuo con mis clientes, y mis documentos en el mismo sitio.
+
+### Cuatro principios
+
+<PlusList>
+  <Plus title="Calcular en lugar de introducir.">
+    El libro de ingresos sale de los pagos, las cotizaciones del libro de ingresos, los vencimientos
+    de mi régimen, las tareas de reglas.
+  </Plus>
+  <Plus title="Proponer, no decidir.">
+    Recordatorios, importes que declarar, sugerencias a los clientes: la app prepara, yo valido.
+  </Plus>
+  <Plus title="La cifra exacta, la regla visible.">
+    Cada importe calculado muestra su base y su tipo.
+  </Plus>
+  <Plus title="Sobriedad.">
+    Mi identidad visual, sin excepción: una fuente, un color de acento, nada de rojo. Una alerta se
+    escribe en negrita.
+  </Plus>
+</PlusList>
+
+<Callout label="a tener en cuenta">
+  No soy contable, y lotus no sustituye a un asesor. Los tipos y los umbrales que aplica están
+  fechados y con su fuente, y los puntos inciertos se pueden modificar en la interfaz.
+</Callout>
+
+</Section>
+
+<Section n="02" label="producto" title="Lo que hace la app">
+
+Siete pantallas, una barra lateral que se convierte en un cajón en el teléfono, un modo día y un modo noche.
+
+<Definitions
+  items={[
+    [
+      "tablero",
+      "Facturación cobrada, lo que queda por cobrar, lo que hay que apartar para la URSSAF, las tareas del momento, los últimos leads.",
+    ],
+    [
+      "contabilidad",
+      "Libro de ingresos, límite del régimen de microempresa, franquicia del IVA, cotizaciones detalladas línea a línea, exportaciones CSV y PDF, archivo anual.",
+    ],
+    [
+      "vencimientos",
+      "Calendario del mes, declaraciones próximas, tareas, sincronización con Google Calendar.",
+    ],
+    [
+      "clientes",
+      "Ficha, servicios por facturar, suscripciones de mantenimiento, historial de correos, sugerencias del mes.",
+    ],
+    [
+      "facturas",
+      "Generador a partir de los servicios, vista previa fiel al PDF, envío, pagos, recordatorios, facturas rectificativas y presupuestos.",
+    ],
+    [
+      "leads",
+      "Las solicitudes del formulario de mi sitio, en un pipeline, hasta su conversión en cliente.",
+    ],
+    [
+      "documentos",
+      "Presentaciones, propuestas, auditorías, contratos y PDF generados, ordenados y compartibles mediante un enlace que caduca.",
+    ],
+  ]}
+/>
+
+</Section>
+
+<Shot
+  src="/posts/lotus/ecran-facture"
+  width={1280}
+  height={900}
+  alt="Generador de facturas: los servicios por facturar a la izquierda, la vista previa del PDF a la derecha, el efecto del importe sobre los límites debajo."
+  caption="El generador de facturas: los servicios por facturar a la izquierda, la vista previa exacta del PDF a la derecha, el efecto del importe sobre los límites debajo."
+/>
+
+<Shots caption="La contabilidad y el pipeline de leads. En el teléfono, la barra lateral se convierte en un cajón.">
+  <Shot
+    src="/posts/lotus/ecran-comptabilite"
+    width={1280}
+    height={900}
+    alt="Pantalla de contabilidad: libro de ingresos, indicador del límite del régimen de microempresa, franquicia del IVA y cotizaciones detalladas."
+  />
+  <Shot
+    src="/posts/lotus/ecran-leads"
+    width={1280}
+    height={900}
+    alt="Pantalla de leads: las solicitudes del formulario del sitio, ordenadas por etapa hasta su conversión en cliente."
+  />
+</Shots>
+
+<Section n="03" label="arquitectura" title="La arquitectura">
+
+El principio «calcular en lugar de introducir» da forma a toda la app. Casi lo único que introduzco a mano es la fecha y el importe de un cobro. Todo lo demás se deriva de ahí.
+
+</Section>
+
+<Diagram
+  src="/posts/lotus/schema-flux"
+  width={1040}
+  height={600}
+  alt="Flujo de datos de lotus: el formulario del sitio envía un webhook firmado que crea un lead; el lead se convierte en cliente; sus servicios se facturan; el pago, único dato introducido a mano, alimenta el libro de ingresos, del que se calculan las cotizaciones y los umbrales, y después las obligaciones con la URSSAF enviadas a la agenda."
+  caption="Del formulario de mi sitio a la agenda. Cada etapa se deriva de la anterior: nada se copia a mano."
+/>
+
+<Section>
+
+### Una app Next.js, una carpeta por funcionalidad
+
+Server Components por defecto, Server Actions para escribir. Cada funcionalidad tiene su carpeta: las lecturas, las acciones, sus esquemas Zod, sus componentes. Cada acción sigue el mismo camino: sesión comprobada, entrada validada, transacción si se tocan varias tablas, registro de auditoría para todo lo contable, resultado tipado.
+
+```text
+src/
+├─ app/(app)/        pantallas protegidas: /, /comptabilite, /factures…
+├─ app/api/          webhook de leads, crons, pdf, ics, exportaciones
+├─ features/         clients, invoices, accounting, obligations,
+│                    calendar, leads, nurturing, documents…
+├─ lib/fiscal/       tipos y umbrales fechados, cotizaciones, vencimientos
+├─ components/ui/    shadcn/ui, retocado según mi identidad visual
+└─ components/pdf/   facturas, presupuestos, libro de ingresos
+```
+
+<DecisionTable
+  columns={["tema", "elección", "por qué"]}
+  rows={[
+    [
+      "Base de datos",
+      "Neon en producción, PGlite en todos los demás sitios",
+      "Un Postgres real compilado a WebAssembly: el desarrollo, las pruebas y la CI funcionan sin Docker ni cuenta de Neon, con el mismo código.",
+    ],
+    [
+      "Inicio de sesión",
+      "Better Auth, Google, una sola cuenta",
+      "Sin registro público; la misma cuenta de Google da acceso a la agenda.",
+    ],
+    [
+      "Interfaz",
+      "shadcn/ui, tema reescrito",
+      "Componentes accesibles cuyo código es mío, adaptados a mi identidad visual: radio de 2 px, ninguna sombra, glifos en lugar de iconos.",
+    ],
+    [
+      "Archivos",
+      "Vercel Blob en modo privado",
+      "Ninguna dirección de archivo llega al navegador; todo pasa por una ruta que comprueba la sesión.",
+    ],
+    [
+      "Tareas en segundo plano",
+      "Tres crons: diario, semanal, mensual",
+      "Cada paso se puede volver a ejecutar sin duplicados, gracias a una clave de deduplicación por elemento.",
+    ],
+  ]}
+/>
+
+</Section>
+
+<Section n="04" label="facturas" title="Facturar sin equivocarse">
+
+Una factura es un documento legal: un número correlativo sin huecos, menciones obligatorias, importes que ya no se mueven una vez enviada. Es la parte donde un error cuesta más, y donde el código es más estricto.
+
+</Section>
+
+<Diagram
+  src="/posts/lotus/schema-facture"
+  width={1040}
+  height={440}
+  alt="Vida de una factura: borrador modificable, emitida con un número y todo fijado, enviada en PDF por correo, pagada e inscrita en el libro de ingresos. Vencimiento superado: con retraso, recordatorios a los 1, 15 y 30 días. Un error se corrige con una factura rectificativa."
+  caption="La vida de una factura. Una vez emitida, ya no se modifica: un error se corrige con una factura rectificativa."
+/>
+
+<Section>
+
+<PlusList>
+  <Plus title="El dinero en céntimos enteros.">
+    Nunca números de coma flotante. Redondeo al céntimo, la mitad hacia arriba, línea a línea.
+  </Plus>
+  <Plus title="Un número sin huecos ni duplicados.">
+    Se asigna al emitir, en una transacción que bloquea el contador del año. Una prueba lanza dos
+    emisiones simultáneas y comprueba que reciben dos números consecutivos.
+  </Plus>
+  <Plus title="Todo queda fijado al emitir.">
+    Mi identidad, la del cliente, mis datos bancarios y las menciones legales se copian en la
+    factura: cambiar de dirección mañana no reescribe las facturas de ayer.
+  </Plus>
+  <Plus title="Lo que veo es lo que recibe el cliente.">
+    Un único modelo de presentación produce todas las cadenas; la vista previa HTML y el PDF solo
+    las colocan.
+  </Plus>
+  <Plus title="Los recordatorios son tareas.">
+    A los 1, 15 y 30 días del vencimiento aparece una tarea «Reclamar el pago», que se cierra sola
+    cuando la factura queda saldada.
+  </Plus>
+</PlusList>
+
+<Callout label="detalle · el espacio fino">
+  La microtipografía francesa pide un espacio fino de no separación en «1 200,00 €». Geist no tiene
+  ese glifo: en los PDF se sustituye por un espacio de no separación normal. El tipo de detalle que
+  solo se descubre al imprimir.
+</Callout>
+
+</Section>
+
+<Section n="05" label="vencimientos" title="La URSSAF en mi agenda">
+
+La regla de trabajo más importante del proyecto cabe en una línea: no adivinar nunca una regla fiscal. Los tipos y los umbrales viven en un único archivo, cada uno con su fecha de validez, y están probados. Un año no cubierto reutiliza la última versión conocida y lo indica: «tipo de 2026 · por confirmar para 2027».
+
+<PullQuote>No adivinar nunca una regla fiscal.</PullQuote>
+
+Cada noche, un cron genera las obligaciones de los quince meses siguientes a partir de mis parámetros: declaraciones trimestrales a la URSSAF, impuesto sobre la renta, CFE (el impuesto local de las empresas). El importe estimado de una declaración se recalcula desde el libro de ingresos mientras no se haya hecho. Una obligación declarada ya no se mueve.
+
+<Callout label="ejemplo · la primera declaración">
+  No sigue el ritmo de las siguientes. Para una actividad iniciada el 15 de octubre de 2026, la
+  especificación calcula un primer periodo hasta el 31 de marzo de 2027, que hay que declarar antes
+  del 30 de abril. Las dos fechas se pueden modificar: la URSSAF tiene la última palabra.
+</Callout>
+
+Esos vencimientos, las fechas límite de las facturas y mis tareas con fecha van a una agenda «lotus» de mi Google Calendar, con el alcance más restringido posible: la app solo ve la agenda que ha creado. Un feed ICS con token, que se puede regenerar, hace lo mismo para cualquier otra agenda.
+
+En cuanto a los límites, el generador de facturas muestra el efecto del importe antes de emitirla: parte del límite del régimen de microempresa, y alerta si la factura haría superar el umbral de la franquicia del IVA.
+
+</Section>
+
+<Shot
+  src="/posts/lotus/ecran-echeances"
+  width={1280}
+  height={900}
+  alt="Pantalla de vencimientos: calendario del mes, obligaciones del régimen con su importe estimado, estado de la sincronización con Google Calendar."
+  caption="La pantalla de vencimientos: el mes, las obligaciones del régimen con su importe estimado, el estado de la sincronización."
+/>
+
+<Section n="06" label="leads" title="Del formulario al cliente fiel">
+
+El formulario de contacto de mi sitio y lotus son dos aplicaciones distintas. El contrato entre ellas está escrito una sola vez, en un documento que hace fe para los dos repositorios. La regla de partida: un lead nunca se pierde porque lotus no esté disponible.
+
+</Section>
+
+<Diagram
+  src="/posts/lotus/schema-leads"
+  width={1040}
+  height={520}
+  alt="Webhook de los leads: el sitio guarda la solicitud y responde al visitante, y después envía una petición firmada a lotus; sin confirmación, lo vuelve a intentar al día siguiente. lotus comprueba la firma y la marca de tiempo, deduplica, crea el lead y una tarea."
+  caption="El sitio responde al visitante sin esperar a lotus, guarda el lead y después lo transmite con una petición firmada. Sin confirmación, lo vuelve a intentar al día siguiente."
+/>
+
+<Section>
+
+La petición se firma con HMAC SHA-256 sobre la marca de tiempo y el cuerpo exacto; lotus rechaza una diferencia de más de cinco minutos, compara la firma en tiempo constante y nunca dice por qué rechaza. Un identificador facilitado por el sitio sirve de clave de idempotencia: un reenvío nunca crea un duplicado. El lead llega con una tarea «Responder a…».
+
+### Después, una vez al mes, el nurturing
+
+El día 1 de cada mes, lotus pasa los sitios de mis clientes por PageSpeed Insights. Treinta reglas convierten los resultados en sugerencias cifradas a mi tarifa diaria: optimizar las imágenes, actualizar un framework, corregir un recorrido con teclado. La API de Claude redacta el correo del mes a partir de esas sugerencias. Quito, añado, reviso y envío.
+
+Solo salen de la app la empresa, la dirección del sitio, el sector, el stack y los resultados del análisis: ni nombre de contacto ni correo. Una sugerencia aceptada se convierte en un servicio, que se convertirá en una línea de factura. El círculo se cierra.
+
+</Section>
+
+<Screens caption="En el teléfono, de día y de noche: la misma app, con la barra lateral plegada en un cajón.">
+  <Screen
+    src="/posts/lotus/ecran-mobile"
+    alt="lotus en el teléfono en modo día: tablero en una columna."
+  />
+  <Screen src="/posts/lotus/ecran-mobile" mode="nuit" alt="lotus en el teléfono en modo noche." />
+</Screens>
+
+<Section n="07" label="seguridad" title="Una app privada en Internet">
+
+Datos bancarios, facturación, datos de leads: una app para una sola persona, pero expuesta al mundo.
+
+<PlusList>
+  <Plus title="Una superficie pública enumerada y exhaustiva.">
+    Inicio de sesión, páginas legales, webhook firmado, crons con secreto, feed ICS con token,
+    enlaces para compartir. Todo lo demás exige una sesión comprobada en el servidor, y una prueba
+    lo controla módulo por módulo.
+  </Plus>
+  <Plus title="Enlaces para compartir que no cuentan nada.">
+    Token de 32 bytes del que solo se guarda la huella; caducado, revocado o desconocido, la
+    respuesta es la misma: «Este enlace ha caducado».
+  </Plus>
+  <Plus title="Invisible para los buscadores.">
+    Cabeceras estrictas en todas las rutas, y nada indexable.
+  </Plus>
+  <Plus title="Una copia de seguridad al mes.">
+    Se conservan dos años, además de la restauración a un instante dado de Neon.
+  </Plus>
+</PlusList>
+
+Se asume y se deja por escrito una concesión: la política de seguridad del contenido no usa nonce, porque un nonce fuerza el renderizado dinámico de cada página y rompe el prerrenderizado parcial de Next.js 16. El resto de la política es estricto.
+
+</Section>
+
+<Section n="08" label="método" title="Construido en doce fases">
+
+lotus es el primer proyecto que llevé así, justo antes de pensee. Primero, un dossier de especificación completo: visión, arquitectura, modelo de datos, reglas de negocio de la microempresa, identidad visual aplicada a shadcn/ui, doce funcionalidades con sus criterios de aceptación, un esquema de Drizzle y reglas fiscales de referencia, y las maquetas de las pantallas. Después, el desarrollo, fase a fase.
+
+Cada fase termina con un build, un lint y las pruebas en verde, y un commit. Dos archivos guardan la memoria del proyecto: el estado de avance, para retomar tras una interrupción, y un registro de decisiones, donde cada desviación de la especificación se anota con su motivo. Cuenta cuarenta y siete.
+
+</Section>
+
+<Stats
+  items={[
+    ["duración", "2 días"],
+    ["commits", "42"],
+    ["líneas de ts", "~25 000"],
+    ["pruebas", "390"],
+    ["decisiones", "47"],
+  ]}
+/>
+
+<Section>
+
+Las pruebas se ejecutan sobre PGlite, sin servicios reales: Vitest para las reglas de negocio (cotizaciones, límites, numeración, vencimientos), Playwright para los recorridos y axe para la accesibilidad, tanto en modo día como en modo noche. Un inicio de sesión simulado, reservado a las pruebas, evita pasar por Google.
+
+</Section>
+
+<Shot
+  src="/posts/lotus/ecran-clients"
+  width={1280}
+  height={900}
+  alt="Pantalla de clientes: lista de clientes con sus servicios por facturar y sus suscripciones de mantenimiento."
+  caption="La lista de clientes, sacada del conjunto de demostración que también sirve para las pruebas."
+/>
+
+<Section n="09" label="balance" title="Lo que me llevo">
+
+<PlusList>
+  <Plus title="Una regla fiscal no se adivina.">
+    Se fecha, se prueba, y sigue siendo modificable cuando es incierta.
+  </Plus>
+  <Plus title="Calcular en lugar de introducir">
+    elimina toda una clase de errores: los de copia.
+  </Plus>
+  <Plus title="Un registro de decisiones vale lo que una revisión de código.">
+    Cuarenta y siete desviaciones explicadas: eso es lo que permite volver sobre una elección meses
+    después sin rehacerla.
+  </Plus>
+  <Plus title="Dos apps que se hablan mediante un contrato escrito.">
+    El sitio y lotus evolucionan cada uno por su lado, sin romperse nunca el uno al otro.
+  </Plus>
+</PlusList>
+
+</Section>

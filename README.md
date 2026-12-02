@@ -2,7 +2,7 @@
 
 Personal website of Valentin Bourreau, senior front-end engineer: a home page, an online
 resume with a one-page PDF, posts, a services page with prices, a legal notice and the general terms of service, in
-English and French. Live at [valentinbourreau.com](https://www.valentinbourreau.com).
+English, French and Spanish. Live at [valentinbourreau.com](https://www.valentinbourreau.com).
 
 Built with Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4 and shadcn/ui, on a design
 charter of its own ([docs/redesign/](docs/redesign/charte-graphique-valentinbourreau.md)).
@@ -49,7 +49,7 @@ credentials or a database.
 | ---------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `app/`                                                           | Routing only: pages, layout, 404, error, sitemap, robots              | [features/pages.md](docs/features/pages.md), [architecture/overview.md](docs/architecture/overview.md) |
 | `components/`                                                    | Header, portrait, profile card, changelog entry, project card…        | [frontend/components.md](docs/frontend/components.md), [frontend/styling.md](docs/frontend/styling.md) |
-| `locales/content/`                                               | Texts of the home page and the resume, in French and English          | [content/resume-data.md](docs/content/resume-data.md)                                                  |
+| `locales/content/`                                               | Texts of the home page and the resume, in French, English and Spanish | [content/resume-data.md](docs/content/resume-data.md)                                                  |
 | `lib/constants/`, `lib/models/`                                  | Resume data used by the structured data, content types                | [content/resume-data.md](docs/content/resume-data.md)                                                  |
 | `locales/`                                                       | Dictionaries: metadata, labels                                        | [architecture/i18n.md](docs/architecture/i18n.md)                                                      |
 | `locales/offer/`, `lib/constants/offer.ts`                       | Texts and prices of the services page and of the home offer block     | [features/offer.md](docs/features/offer.md)                                                            |
@@ -84,7 +84,7 @@ credentials or a database.
   on preview deployments. Checklist in [features/posts.md](docs/features/posts.md#checklist-publishing-a-post).
 - **The legal notice or the terms**: edit the Markdown source in `docs/legal-handoff/content/`
   and `locales/legal/`; a new version of the terms adds its PDFs in `public/cgv/`
-  (`npm run cgv:pdf -- en` for the English one) and never replaces one ([features/legal-pages.md](docs/features/legal-pages.md)).
+  (`npm run cgv:pdf -- en` or `-- es` for a translation) and never replaces one ([features/legal-pages.md](docs/features/legal-pages.md)).
 - **A new page**: follow the checklist in [features/pages.md](docs/features/pages.md#adding-a-page).
   It includes the meta tags and the structured data.
 - **The portrait**: replace [public/avatar.jpg](public/avatar.jpg) with another square image

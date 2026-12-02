@@ -1,15 +1,19 @@
 ---
 title: Legal pages
-description: The general terms of service (/cgv/) and the legal notice (/legal/) - where their texts live, how they are laid out, the PDFs of the terms and their versions, the English pages, open items, the handoff they come from, and the decisions taken against the brief.
+description: The general terms of service (/cgv/) and the legal notice (/legal/) - where their texts live, how they are laid out, the PDFs of the terms and their versions, the English and Spanish pages, open items, the handoff they come from, and the decisions taken against the brief.
 related_code:
   - ../../app/[locale]/cgv/page.tsx
   - ../../app/[locale]/legal/page.tsx
   - ../../locales/legal/cgv.fr.ts
   - ../../locales/legal/cgv.en.ts
+  - ../../locales/legal/cgv.es.ts
   - ../../locales/legal/notice.fr.ts
   - ../../locales/legal/notice.en.ts
+  - ../../locales/legal/notice.es.ts
   - ../../locales/fr.ts
   - ../../locales/en.ts
+  - ../../locales/es.ts
+  - ../../lib/i18n/format-date.ts
   - ../../lib/models/legal.ts
   - ../../lib/helpers/rich-text.ts
   - ../../lib/constants/terms.ts
@@ -31,7 +35,7 @@ related_code:
   - ../../tests/e2e/legal.spec.ts
   - ../../tests/helpers/legal.ts
   - ../legal-handoff/
-last_updated: 2026-11-14
+last_updated: 2026-12-02
 ---
 
 # Legal pages
@@ -42,37 +46,40 @@ last_updated: 2026-11-14
 numbered documents with a summary that follows the reading. Their texts are typed data
 in `locales/legal/`, copied word for word from the Markdown sources of
 [docs/legal-handoff/content/](../legal-handoff/content/); a test compares them. The terms
-exist in French and in English; the English text is a translation and the French version
-prevails (article 20). Each language has its PDF. Every footer links to both pages.
+exist in French, English and Spanish; the English and Spanish texts are translations and the
+French version prevails (article 20). Each language has its PDF. Every footer links to both pages.
 
 ## The pages
 
-| Page                       | Content                                                                                                                                                                                                                                                                                                                         |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/fr/cgv/`                 | Trail `~/valentin-bourreau/cgv`, title, "version 1.1 · en vigueur au 17 octobre 2026" and the link to the PDF, the identity card of the provider, "Ci-après « le Prestataire »", then 20 articles (`#art-01` to `#art-20`). Articles 11 (suspension) and 12 (intellectual property) are framed by two rules in the text colour. |
-| `/en/cgv/`                 | The English translation, same layout and same anchors: "General terms of service", "version 1.1 · effective from 17 October 2026", the link to the English PDF, then the notice "These Terms are a translation of the French original. In the event of any discrepancy, the French version prevails (article 20)."              |
-| `/fr/legal/`, `/en/legal/` | Seven sections (`#sec-01` to `#sec-07`): publisher (with its identity card), hosting, services (link to the terms), intellectual property, personal data (one row per processing, with its retention period), cookies and local storage, your rights.                                                                           |
+| Page                                     | Content                                                                                                                                                                                                                                                                                                                         |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/fr/cgv/`                               | Trail `~/valentin-bourreau/cgv`, title, "version 1.1 · en vigueur au 17 octobre 2026" and the link to the PDF, the identity card of the provider, "Ci-après « le Prestataire »", then 20 articles (`#art-01` to `#art-20`). Articles 11 (suspension) and 12 (intellectual property) are framed by two rules in the text colour. |
+| `/en/cgv/`                               | The English translation, same layout and same anchors: "General terms of service", "version 1.1 · effective from 17 October 2026", the link to the English PDF, then the notice "These Terms are a translation of the French original. In the event of any discrepancy, the French version prevails (article 20)."              |
+| `/es/cgv/`                               | The Spanish translation (2 December 2026), same layout and anchors: "Condiciones generales de prestación", "versión 1.1 · vigente desde el 17 de octubre de 2026", the link to the Spanish PDF, then the notice that the French version prevails ([artículo 20](#art-20)).                                                      |
+| `/fr/legal/`, `/en/legal/`, `/es/legal/` | Seven sections (`#sec-01` to `#sec-07`): publisher (with its identity card), hosting, services (link to the terms), intellectual property, personal data (one row per processing, with its retention period), cookies and local storage, your rights.                                                                           |
 
 Internal references are links: "article 14" → `#art-14`, "article 12.2" → `#art-12-2` (the
 subsection itself), "les articles 10, 12, 13 et 15" → one link per number, and article 14
 points to the personal data section of the legal notice in the same language
-(`/fr/legal/#sec-05`, `/en/legal/#sec-05`). Every title has a `#` link to itself, shown on
+(`/fr/legal/#sec-05`, `/en/legal/#sec-05`, `/es/legal/#sec-05`). Every title has a `#` link to itself, shown on
 hover and on keyboard focus. An anchor reached directly keeps its title 24 px off the top
 (`scroll-padding-top` in `app/globals.css`).
 
 ## Where the texts live
 
-| File                                                                                                 | What                                                                                                                                                                        |
-| ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [docs/legal-handoff/content/cgv.fr.md](../legal-handoff/content/cgv.fr.md)                           | The terms, French original, as Valentin handed them over. The reference.                                                                                                    |
-| [docs/legal-handoff/content/cgv.en.md](../legal-handoff/content/cgv.en.md)                           | The English translation, same structure line for line. **The single source of the English terms:** the site, the English PDF and lotus (English quotes) all take this text. |
-| [docs/legal-handoff/content/mentions-legales.fr.md](../legal-handoff/content/mentions-legales.fr.md) | The legal notice, French.                                                                                                                                                   |
-| [locales/legal/cgv.fr.ts](../../locales/legal/cgv.fr.ts), [cgv.en.ts](../../locales/legal/cgv.en.ts) | The terms of each language: identity, designation, summary labels, anchor label, 20 sections. Same sections, subsections and anchors.                                       |
-| [locales/legal/notice.fr.ts](../../locales/legal/notice.fr.ts)                                       | The seven sections of the legal notice.                                                                                                                                     |
-| [locales/legal/notice.en.ts](../../locales/legal/notice.en.ts)                                       | Their English mirror, approved by Valentin: same sections, same anchors, same blocks.                                                                                       |
-| `cgv` and `legal` in `locales/fr.ts` and `en.ts`                                                     | Page chrome: title, version line, PDF link, notice, summary labels of the legal notice, meta tags.                                                                          |
-| [lib/constants/terms.ts](../../lib/constants/terms.ts)                                               | Version, date in force and the PDF path of each language.                                                                                                                   |
-| [lib/models/legal.ts](../../lib/models/legal.ts)                                                     | The types: a section is a list of blocks (`p`, `ol`, `ul`, `subsection`, `identity`, `processing`).                                                                         |
+| File                                                                                                       | What                                                                                                                                                                                            |
+| ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [docs/legal-handoff/content/cgv.fr.md](../legal-handoff/content/cgv.fr.md)                                 | The terms, French original, as Valentin handed them over. The reference.                                                                                                                        |
+| [docs/legal-handoff/content/cgv.en.md](../legal-handoff/content/cgv.en.md)                                 | The English translation, same structure line for line. **The single source of the English terms:** the site, the English PDF and lotus (English quotes) all take this text.                     |
+| [docs/legal-handoff/content/cgv.es.md](../legal-handoff/content/cgv.es.md)                                 | The Spanish translation, same structure line for line, made on 2 December 2026 from the French original. The single source of the Spanish terms (site and PDF).                                 |
+| [docs/legal-handoff/content/mentions-legales.fr.md](../legal-handoff/content/mentions-legales.fr.md)       | The legal notice, French.                                                                                                                                                                       |
+| [locales/legal/cgv.fr.ts](../../locales/legal/cgv.fr.ts), [cgv.en.ts](../../locales/legal/cgv.en.ts)       | The terms of each language: identity, designation, summary labels, anchor label, 20 sections. Same sections, subsections and anchors.                                                           |
+| [locales/legal/notice.fr.ts](../../locales/legal/notice.fr.ts)                                             | The seven sections of the legal notice.                                                                                                                                                         |
+| [locales/legal/notice.en.ts](../../locales/legal/notice.en.ts)                                             | Their English mirror, approved by Valentin: same sections, same anchors, same blocks.                                                                                                           |
+| [locales/legal/notice.es.ts](../../locales/legal/notice.es.ts), [cgv.es.ts](../../locales/legal/cgv.es.ts) | The Spanish mirror of the notice, and the Spanish terms (generated from `cgv.es.md` on the structure of `cgv.en.ts`, then kept by hand). A courtesy translation, not yet proofread by Valentin. |
+| `cgv` and `legal` in `locales/fr.ts`, `en.ts`, `es.ts`                                                     | Page chrome: title, version line, PDF link, notice, summary labels of the legal notice, meta tags.                                                                                              |
+| [lib/constants/terms.ts](../../lib/constants/terms.ts)                                                     | Version, date in force and the PDF path of each language.                                                                                                                                       |
+| [lib/models/legal.ts](../../lib/models/legal.ts)                                                           | The types: a section is a list of blocks (`p`, `ol`, `ul`, `subsection`, `identity`, `processing`).                                                                                             |
 
 Texts are plain strings with three inline marks, read by `parseRichText`
 ([lib/helpers/rich-text.ts](../../lib/helpers/rich-text.ts)) and drawn by
@@ -111,6 +118,7 @@ like the rest of the site.
 | `public/cgv/cgp-1.0-en.pdf` | English  | `npm run cgv:pdf -- en` ([scripts/cgv-pdf.mjs](../../scripts/cgv-pdf.mjs)) from `cgv.en.md`, on 15 October 2026.                                            |
 | `public/cgv/cgp-1.1.pdf`    | French   | `npm run cgv:pdf -- fr` from `cgv.fr.md`, on 17 October 2026. It prevails.                                                                                  |
 | `public/cgv/cgp-1.1-en.pdf` | English  | `npm run cgv:pdf -- en` from `cgv.en.md`, on 17 October 2026.                                                                                               |
+| `public/cgv/cgp-1.1-es.pdf` | Spanish  | `npm run cgv:pdf -- es` from `cgv.es.md`, on 2 December 2026 (four pages).                                                                                  |
 
 `npm run cgv:pdf -- <locale>` reproduces the look of the French PDF from a Markdown source:
 A4, 20 mm margins, Geist and Geist Mono (from the `geist` package, embedded), a running
@@ -119,7 +127,10 @@ at 8.5 pt, lists run into their paragraph, a subsection opening its first paragr
 "continue → page n" line and a footer with the page count. It paginates in the browser,
 checks that nothing overflows, prints with a local Chrome (`CHROME_PATH` to override, like
 `cv:pdf`), and refuses to replace an existing file. It needs no build. The page links each
-PDF from `TERMS.pdf`.
+PDF from `TERMS.pdf`. Since 2 December 2026 every page is measured with its footer and its
+"continue" line already filled at their final length: they used to be measured empty, so a
+page filled to the last line overflowed once they were written (the case of the Spanish
+text).
 
 A signed quote refers to one version of the terms, so a version is never replaced:
 

@@ -192,7 +192,11 @@ describe("graph of the terms", () => {
 
       expect(byType(graph, "WebPage")?.url).toBe(`https://www.valentinbourreau.com/${locale}/cgv/`);
       expect(trail?.at(-1)?.name).toBe(
-        locale === "fr" ? "Conditions générales de prestation" : "General terms of service",
+        {
+          fr: "Conditions générales de prestation",
+          en: "General terms of service",
+          es: "Condiciones generales de prestación",
+        }[locale],
       );
     }
   });
@@ -230,7 +234,7 @@ describe("graph of the services page", () => {
         maxPrice: 4000,
         unitCode: "MON",
       });
-      expect(trail?.at(-1)?.name).toBe(locale === "fr" ? "Offre" : "Services");
+      expect(trail?.at(-1)?.name).toBe({ fr: "Offre", en: "Services", es: "Oferta" }[locale]);
     }
   });
 });

@@ -1,6 +1,7 @@
 // Prints the general terms of service of one language to public/cgv/ as an A4 PDF.
 //
 //   npm run cgv:pdf -- en
+//   npm run cgv:pdf -- es
 //
 // Reads docs/legal-handoff/content/cgv.<locale>.md (the single source of the terms, shared
 // with lotus), lays it out like the French PDF of version 1.0 (A4, 20 mm margins, Geist
@@ -38,7 +39,20 @@ const LABELS = {
     footer: (version, page, total) =>
       `valentinbourreau — EI — SIREN 130\u202f933\u202f922 — Terms version ${version} — page ${page}/${total}`,
   },
+  es: {
+    title: "Condiciones generales de prestación",
+    first: "valentinbourreau",
+    next: "valentinbourreau · continuación",
+    last: "valentinbourreau · fin",
+    range: (from, to) => (from === to ? `artículo ${from}` : `artículos ${from} a ${to}`),
+    continued: (range, page) => `${range} → página ${page}`,
+    footer: (version, page, total) =>
+      `valentinbourreau — EI — SIREN 130\u202f933\u202f922 — Condiciones versión ${version} — página ${page}/${total}`,
+  },
 };
+
+/** The word before the version number, under the title. */
+const VERSION_WORDS = { fr: "version", en: "version", es: "versión" };
 
 const locale = process.argv[2] ?? "en";
 const labels = LABELS[locale];
@@ -67,7 +81,8 @@ if (!chrome) {
 const source = readFileSync(`docs/legal-handoff/content/cgv.${locale}.md`, "utf8");
 
 // "Version 1.0, en vigueur au 15 octobre 2026." / "Version 1.0, in force from 15 October 2026."
-const versionLine = /^Version (\d+\.\d+), (.+)\.$/m.exec(source);
+// / "Versión 1.1, vigente desde el 17 de octubre de 2026."
+const versionLine = /^Versi[oó]n (\d+\.\d+), (.+)\.$/m.exec(source);
 
 if (!versionLine) {
   console.error("The version line was not found in the source.");
@@ -99,6 +114,8 @@ const typography = (text) => {
       .replace(/« /g, `«${NB}`)
       .replace(/ »/g, `${NB}»`)
       .replace(/(\d) (jours|heures|points|€|%|B du)/g, `$1${NB}$2`);
+  } else if (locale === "es") {
+    result = result.replace(/(\d) (días|horas|puntos|€|%|B del|meses)/g, `$1${NB}$2`);
   } else {
     result = result.replace(/(\d) (days|hours|working days|percentage points|B of)/g, `$1${NB}$2`);
   }
@@ -195,6 +212,7 @@ const data = {
     next: labels.next,
     last: labels.last,
     inForce: escape(typography(inForce)),
+    versionWord: VERSION_WORDS[locale],
   },
   version,
   intro,
@@ -214,7 +232,12 @@ const paginate = (data, range, continued, footer) => {
     // meta of two lines, filled in for real once the pages are known.
     page.querySelector(".kicker").textContent = data.labels.first;
     page.querySelector("h2").textContent = data.labels.title;
-    page.querySelector(".meta").innerHTML = `version ${data.version}<br>${data.labels.inForce}`;
+    page.querySelector(".meta").innerHTML =
+      `${data.labels.versionWord} ${data.version}<br>${data.labels.inForce}`;
+    // The tail line and the footer are measured with a text of their final length: an
+    // empty footer is a line shorter, and the columns would be measured a line too tall.
+    page.querySelector(".continued").textContent = continued(range("10", "20"), 9);
+    page.querySelector("footer").textContent = footer(data.version, 9, 9);
     document.body.append(page);
     pages.push({ element: page, columns: page.querySelector(".columns"), articles: [] });
 
@@ -276,8 +299,8 @@ const paginate = (data, range, continued, footer) => {
         : data.labels.next;
     header.querySelector("h2").textContent = data.labels.title;
     header.querySelector(".meta").innerHTML = isFirst
-      ? `version ${data.version}<br>${data.labels.inForce}`
-      : `version ${data.version}<br>${range(page.articles[0], page.articles.at(-1))}`;
+      ? `${data.labels.versionWord} ${data.version}<br>${data.labels.inForce}`
+      : `${data.labels.versionWord} ${data.version}<br>${range(page.articles[0], page.articles.at(-1))}`;
 
     const tail = page.element.querySelector(".continued");
 

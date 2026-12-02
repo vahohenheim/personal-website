@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { adminAuthorization, get, post, SMOKE } from "./settings";
 
-const LOCALES = ["fr", "en"];
+const LOCALES = ["fr", "en", "es"];
 const PAGES = ["/", "/resume/", "/offre/", "/legal/", "/cgv/"];
 
 /** Path a redirect points to, whether the header is absolute or relative. */
@@ -51,6 +51,7 @@ describe("public pages", () => {
     expect(french.status).toBe(307);
     expect(target(french)).toBe("/fr/");
     expect(target(other)).toBe("/en/resume/");
+    expect(target(await get("/", { "accept-language": "es-MX,es;q=0.9" }))).toBe("/es/");
   });
 
   it("answers 404 in the right language for an unknown page", async () => {
@@ -103,6 +104,7 @@ describe("files and feeds", () => {
     for (const [locale, pdf] of [
       ["fr", "/cgv/cgp-1.1.pdf"],
       ["en", "/cgv/cgp-1.1-en.pdf"],
+      ["es", "/cgv/cgp-1.1-es.pdf"],
     ]) {
       const response = await get(pdf);
 
@@ -123,8 +125,9 @@ describe("files and feeds", () => {
 
     expect(sitemap).toContain("<loc>https://www.valentinbourreau.com/fr/cgv/</loc>");
     expect(sitemap).toContain("<loc>https://www.valentinbourreau.com/en/cgv/</loc>");
+    expect(sitemap).toContain("<loc>https://www.valentinbourreau.com/es/cgv/</loc>");
 
-    for (const path of ["/fr/", "/en/", "/fr/resume/", "/en/legal/"]) {
+    for (const path of ["/fr/", "/en/", "/es/", "/fr/resume/", "/en/legal/", "/es/offre/"]) {
       const html = await (await get(path)).text();
 
       expect(html, path).toContain(`href="/${path.slice(1, 3)}/cgv/"`);
@@ -139,6 +142,16 @@ describe("files and feeds", () => {
     expect(html).not.toContain('<article lang="fr"');
     expect(html).toContain("the French version prevails");
     expect(html).toContain("Purpose and scope");
+    expect(html).not.toContain("Objet et champ d’application");
+  });
+
+  it("shows the Spanish terms on the Spanish page, under the prevailing-language notice", async () => {
+    const html = await (await get("/es/cgv/")).text();
+
+    expect(html).toContain('<html lang="es"');
+    expect(html).toContain("prevalece la versión francesa");
+    expect(html).toContain("Objeto y ámbito de aplicación");
+    expect(html).toContain("17 de octubre de 2026");
     expect(html).not.toContain("Objet et champ d’application");
   });
 
@@ -268,12 +281,19 @@ describe("services", () => {
     expect(home).toContain("dès 1\u202f900\u00a0€");
     expect(home).toContain("dès 1\u202f200\u00a0€");
     expect(home).toContain('href="/fr/offre/"');
+
+    const spanish = await (await get("/es/offre/")).text();
+
+    expect(spanish).toContain("1900\u00a0€");
+    expect(spanish).toContain("desde 9000\u00a0€");
+    expect(spanish).toContain("con presupuesto");
   });
 
-  it("is listed in the sitemap in both languages", async () => {
+  it("is listed in the sitemap in every language", async () => {
     const sitemap = await (await get("/sitemap.xml")).text();
 
     expect(sitemap).toContain("<loc>https://www.valentinbourreau.com/fr/offre/</loc>");
     expect(sitemap).toContain("<loc>https://www.valentinbourreau.com/en/offre/</loc>");
+    expect(sitemap).toContain("<loc>https://www.valentinbourreau.com/es/offre/</loc>");
   });
 });

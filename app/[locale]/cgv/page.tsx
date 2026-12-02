@@ -1,4 +1,3 @@
-import dayjs from "dayjs";
 import type { Metadata } from "next";
 import JsonLdComponent from "@/components/json-ld/json-ld";
 import KeyValueComponent from "@/components/key-value/key-value";
@@ -9,8 +8,7 @@ import SiteFooterComponent from "@/components/site-footer/site-footer";
 import { TERMS } from "@/lib/constants/terms";
 import { getPageMetadata } from "@/lib/helpers/metadata";
 import { getDictionary, getLocale } from "@/lib/i18n/dictionaries";
-// Registers the French month names used below.
-import "dayjs/locale/fr";
+import { formatLongDate } from "@/lib/i18n/format-date";
 
 export const generateMetadata = (): Promise<Metadata> => getPageMetadata("cgv");
 
@@ -22,7 +20,7 @@ export default async function CgvPage() {
   const locale = await getLocale();
   const { cgv, legal, a11y, footer } = await getDictionary();
   const { terms } = cgv;
-  const effectiveAt = dayjs(TERMS.effectiveAt).locale(locale).format("D MMMM YYYY");
+  const effectiveAt = formatLongDate(TERMS.effectiveAt, locale);
 
   return (
     <>

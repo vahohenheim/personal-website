@@ -1,0 +1,440 @@
+{/* Spanish translation of fr.mdx, the reference, made on 2026-12-02 at Valentin's request. Same components and images; alt texts and captions translated. "Recul" stays the name of the feature, as on the screens. */}
+
+<Screens
+  variant="hero"
+  caption="Notas, editor, Recul de la semana. Todas las notas que se muestran aquí son inventadas."
+>
+  <Screen
+    src="/posts/pensee/ecran-notes"
+    alt="Pantalla de notas: la tarjeta del boletín de la semana, y después las notas del domingo 11 y del sábado 10 de octubre, con la hora en primer plano."
+  />
+  <Screen
+    src="/posts/pensee/ecran-editeur"
+    alt="Pantalla del editor: una nota con un título, una lista y una cita, el menú «/» abierto y la barra de formato encima del teclado."
+  />
+  <Screen
+    src="/posts/pensee/ecran-recul"
+    alt="Pantalla del Recul de la semana 41: en resumen, dónde estás, y el estado de ánimo estimado por día, al alza desde el 10."
+  />
+</Screens>
+
+<ProjectSheet
+  rows={[
+    ["rol", "Producto, especificaciones, diseño, desarrollo"],
+    ["periodo", "Octubre de 2026 · dos días de construcción, 12–13 oct."],
+    ["plataforma", "Solo iPhone, un solo usuario"],
+    [
+      "stack",
+      "Expo SDK 57, Tiptap, expo-sqlite + Drizzle · Next.js 16, Neon, Better Auth · API de Claude",
+    ],
+    ["en cifras", "119 commits, ~34 000 líneas de TypeScript, ~800 pruebas, 10 ADR"],
+  ]}
+  status="En línea"
+/>
+
+<Section n="01" label="contexto" title="Por qué un cuaderno más">
+
+Desde 2024 escribo mis notas en Notion: unas líneas, una hora, a veces tres veces al día. Funciona mientras hay red y no se intenta releer. Por entonces preparaba un año de viaje por América Latina: red intermitente, husos horarios que cambian, referencias que se mueven. Justo las condiciones en las que más se necesita escribir, y en las que Notion es menos fiable.
+
+Quería dos cosas. Escribir en cualquier sitio, sin esperar nunca a la red. Y tomar distancia: releer una semana, un mes, un año, y ver por qué estados he pasado, sin releerlo todo a mano.
+
+Así nació pensee. Una app para iPhone, un solo usuario, y una apuesta: todo se escribe primero en el teléfono, y una IA relee las notas una vez por semana para sacar de ellas un boletín, el Recul («perspectiva»). El nombre viene de la flor, el pensamiento (_pensée_ en francés); lo escribo pensee, sin acento, para que viaje.
+
+### Cinco principios, fijados antes de la primera línea de código
+
+<PlusList>
+  <Plus title="La escritura primero.">
+    Nada frena la escritura: ningún indicador de carga, ningún salto del cursor, ninguna ventana de
+    sincronización.
+  </Plus>
+  <Plus title="Sin conexión por defecto.">
+    El teléfono es la fuente de verdad. El servidor es una copia de seguridad y un motor de
+    análisis.
+  </Plus>
+  <Plus title="Una perspectiva honesta.">
+    La IA lee, no diagnostica. Cita sus fuentes, dice «estimado» y no fabrica ni cifras ni citas.
+  </Plus>
+  <Plus title="Íntimo, y por lo tanto protegido.">
+    Base de datos cifrada, Face ID, una nota excluida del análisis con un gesto.
+  </Plus>
+  <Plus title="Hecho para evolucionar.">
+    El Recul cambiará a menudo. La arquitectura debe hacer que esos cambios sean locales,
+    comprobables y reversibles.
+  </Plus>
+</PlusList>
+
+</Section>
+
+<Section n="02" label="producto" title="Lo que hace la app">
+
+Una nota es un texto enriquecido, un día, una hora y, opcionalmente, una ciudad. Cuatro pantallas sostienen lo esencial.
+
+<Definitions
+  items={[
+    [
+      "notas",
+      "Las notas por día, con la hora en primer plano, cada tarjeta cortada a tres líneas para ver varias de un vistazo. Arriba, la tarjeta del último boletín, y una línea de estado: «sin conexión · 2 notas pendientes».",
+    ],
+    [
+      "editor",
+      "Al estilo de Notion: títulos, listas, casillas, citas, menú «/» y barra de formato encima del teclado. El día y la hora se cambian con un gesto, la ciudad viene del GPS, sin conexión.",
+    ],
+    [
+      "recul",
+      "El boletín de la semana, del mes y del año: en resumen, estado de ánimo estimado, momentos de escritura, fases, lo que se repite, un fragmento para releer.",
+    ],
+    [
+      "sincronización",
+      "Lo que se ha enviado, lo que espera, los posibles conflictos, y un ajuste «solo con wifi» para las tarifas de viaje.",
+    ],
+  ]}
+/>
+
+A esto se suman una búsqueda de texto completo que funciona sin conexión (SQLite FTS5, palabras resaltadas, filtros por periodo y por lugar), ajustes, la exportación de todas las notas en Markdown y la importación de mi historial de Notion.
+
+<Callout label="detalle · el día cambia a las 4 h">
+  Una nota escrita a las 0:44 pertenece al día anterior: la app la muestra en «noche del 11». Un
+  diario se lee en días vividos, no en días de calendario. Esta regla vive en un paquete compartido,
+  con la semana ISO, los meses y las estaciones, y es la misma en el teléfono y en el servidor.
+</Callout>
+
+</Section>
+
+<Screens caption="Las notas en modo noche, y la pantalla de sincronización sin conexión. Día y noche se tratan por igual, con los mismos roles de color.">
+  <Screen src="/posts/pensee/ecran-notes" mode="nuit" alt="Pantalla de notas en modo noche." />
+  <Screen
+    src="/posts/pensee/ecran-synchro"
+    alt="Pantalla de sincronización sin conexión: estado, ritmo de envío, destinos, cola de espera y conflictos."
+  />
+</Screens>
+
+<Section n="03" label="arquitectura" title="La arquitectura">
+
+Dos aplicaciones, un lenguaje. Una app Expo en el teléfono, una API Next.js en Vercel, y entre ambas un contrato de sincronización escrito una sola vez, en esquemas Zod compartidos. El teléfono solo habla con la API; la API habla con Postgres, con la API de Claude y con Notion.
+
+</Section>
+
+<Diagram
+  src="/posts/pensee/schema-architecture"
+  width={1040}
+  height={600}
+  alt="Arquitectura de pensee: en el iPhone, el editor escribe en una SQLite cifrada, el motor de sincronización envía y recibe las notas de la API Next.js en Vercel, que guarda las notas en Postgres, redacta el Recul con la API de Claude con un disparador horario de GitHub Actions y copia cada día en Notion."
+  caption="El teléfono escribe en local y envía sus cambios; la API los guarda, los copia en Notion y los relee cada semana. Los boletines vuelven por el mismo pull que las notas."
+/>
+
+<Section>
+
+### Un monorepo, cinco paquetes
+
+pnpm y Turborepo, TypeScript estricto en todas partes. Los paquetes internos exportan directamente su código fuente: Next lo compila, Metro y Vitest lo leen tal cual, sin paso de build.
+
+```text
+pensee/
+├─ apps/
+│  ├─ mobile/    Expo, Expo Router, SQLite cifrada, editor Tiptap
+│  └─ api/       Next.js (route handlers), Postgres Neon, Better Auth
+├─ packages/
+│  ├─ core/      tipos, esquemas Zod, fechas, estaciones, Markdown
+│  ├─ recul/     pipeline de IA, prompts versionados, validadores
+│  └─ e2e/       el código del teléfono contra las rutas reales
+└─ docs/         14 especificaciones, 10 decisiones de arquitectura
+```
+
+### Las elecciones, y lo que descartaron
+
+Cada elección estructural tiene su ADR, un archivo breve que cuenta el contexto, la decisión, las alternativas y sus consecuencias. Esto es lo esencial.
+
+</Section>
+
+<DecisionTable
+  columns={["tema", "elección", "descartado", "por qué"]}
+  rows={[
+    [
+      "App",
+      "Expo (React Native)",
+      "PWA, Swift",
+      "iOS puede vaciar el almacenamiento de una PWA. Swift exige un Mac para cada build.",
+    ],
+    [
+      "Datos",
+      "SQLite, outbox propia",
+      "PowerSync, Replicache, CRDT",
+      "Un solo usuario: basta con un protocolo sencillo y comprobable.",
+    ],
+    [
+      "Editor",
+      "Tiptap en una WebView",
+      "Editores 100 % nativos",
+      "Un renderizado enriquecido de verdad, y un editor reutilizable tal cual en la web.",
+    ],
+    [
+      "Servidor",
+      "Next.js en Vercel, Neon",
+      "Supabase",
+      "Las mismas herramientas que en mis otros proyectos.",
+    ],
+    [
+      "Planificación",
+      "Tick horario con GitHub Actions",
+      "Vercel Cron",
+      "En el plan Hobby, un cron de Vercel solo se ejecuta una vez al día. El boletín, en cambio, sigue mi huso horario.",
+    ],
+    [
+      "Inicio de sesión",
+      "Código por correo, token portador, lista cerrada",
+      "Contraseña, OAuth",
+      "Un diario para una persona: nadie más debe poder abrir una cuenta.",
+    ],
+  ]}
+/>
+
+<Section>
+
+Dos decisiones más discretas me gustaron. Ninguna biblioteca de fechas: `Intl.DateTimeFormat` y una aritmética de días en UTC, el mismo código en Hermes y en Node. Y la base de datos móvil pasa por una interfaz de cuatro métodos, conectada a expo-sqlite en la app y a `node:sqlite` en las pruebas: el SQL real, búsqueda FTS5 incluida, se ejecuta en la CI sin simulador.
+
+</Section>
+
+<Section n="04" label="local-first" title="Escribir sin red">
+
+El teléfono siempre escribe primero en local. El editor funciona en una WebView; 300 ms después de la última pulsación, devuelve a la parte nativa el documento y su versión en Markdown. La nota se guarda en SQLite y, en la misma transacción, se deja una operación en una _outbox_.
+
+Esta outbox está coalescida: guarda una sola operación pendiente por nota, su última versión completa. Escribir cinco minutos seguidos no crea sesenta envíos, sino uno cada vez. El ritmo de envío es un debounce con tope: 2 s después de la última pulsación, y como muy tarde 5 s después de la primera modificación sin enviar.
+
+</Section>
+
+<Diagram
+  src="/posts/pensee/schema-synchro"
+  width={1040}
+  height={360}
+  alt="Cronología de envío: pulsaciones a los 0, 0,8, 1,9, 3,5 y 5,6 segundos; un primer envío sale a los 5 segundos, al alcanzar el tope; un segundo a los 7,6 segundos, tras 2 segundos de silencio."
+  caption="Mientras escribo sin parar, el tope de 5 s fuerza un envío; en cuanto me detengo 2 s, sale el final. Un solo envío en vuelo cada vez."
+/>
+
+<Section>
+
+Sin conexión, el planificador no intenta nada y no registra ningún error: la outbox crece, es lo normal. Todo se reanuda al volver la red, al volver la app al primer plano, y en la tarea en segundo plano que iOS tenga a bien conceder.
+
+### Un protocolo de dos rutas
+
+`push` envía las operaciones, cada una con un identificador para la idempotencia y la revisión del servidor en la que se basa. Si esa revisión es la correcta, el servidor acepta e incrementa. Si no, no sobrescribe nada y devuelve su versión. `pull` trae todo lo que ha cambiado desde un cursor, boletines incluidos, salvo en la nota abierta: sus cambios esperan a que se cierre.
+
+En caso de conflicto, se conservan las dos versiones y se me propone elegir al cerrar la nota, nunca mientras escribo: quedarme con la mía, con la otra o con las dos. Sin CRDT, a propósito.
+
+> En un diario íntimo, una fusión silenciosa es peor que una pregunta.
+
+### Notion, como copia legible
+
+Quería que mis notas siguieran siendo legibles en Notion. La API de Notion aguanta unas tres peticiones por segundo: imposible seguirla al ritmo de la escritura. El servidor pone en cola cada día modificado, 60 s después de la última modificación, y después reescribe la página de ese día entera. Una huella del contenido evita enviar una página idéntica, y una página nunca puede duplicarse. El sentido es único: de pensee a Notion, nunca al revés.
+
+</Section>
+
+<Section n="05" label="ia" title="El Recul: una IA que relee un diario">
+
+Es el corazón del proyecto, y la parte que más cambiará. Cada lunes a las 5 h, hora local del teléfono, un pipeline relee las notas de la semana y escribe tres boletines: la semana pasada, el mes y el año. El huso horario se envía en cada sincronización: el Recul sigue mis cambios de huso.
+
+Al principio se ejecutaba cada noche. La estimación, unos 0,30 $ al día, de los cuales más de la mitad para reescribir el boletín del año, me hizo pasar a una vez por semana: del orden de 0,35 $ por semana. Son estimaciones. Un botón «Actualizar el recul» sigue ahí para un boletín a mitad de semana.
+
+</Section>
+
+<PullQuote>Las cifras vienen del código, las palabras vienen del modelo.</PullQuote>
+
+<Diagram
+  src="/posts/pensee/schema-recul"
+  width={1040}
+  height={600}
+  alt="Pipeline del Recul: las notas no excluidas las anota Haiku, y Sonnet las resume por día y después por semana y por mes; las estadísticas las calcula el código; la redacción de los boletines pasa por validadores, que la devuelven una vez al modelo en caso de rechazo, y después el boletín publicado baja al teléfono."
+  caption="El modelo nunca relee un año de notas en bruto: cada escala se apoya en la anterior. Las estadísticas las calcula el código, y nada se publica sin pasar los validadores."
+/>
+
+<Section>
+
+### Construir por pisos
+
+Primero, Haiku anota cada nota: estado de ánimo estimado entre −1 y 1, temas, actividades, pasajes sensibles. Después, Sonnet resume cada día, y luego las semanas y los meses. Los boletines se redactan a partir de esos resúmenes, de las estadísticas y del contexto (lugar, estación), y Opus se encarga del año. Cada piso se guarda y se versiona; una huella de las entradas evita volver a llamar al modelo cuando nada ha cambiado.
+
+### Reglas comprobadas por el código
+
+<PlusList>
+  <Plus title="Las cifras vienen del código.">
+    Recuentos, medias y tendencias se calculan en TypeScript. Un validador rechaza cualquier número
+    escrito por el modelo que no exista en las estadísticas facilitadas.
+  </Plus>
+  <Plus title="Las tendencias se detectan, no se inventan.">
+    Detectores puros (cambio de ánimo, volumen, momento del día, temas) proponen candidatos; el
+    modelo elige y formula, no crea ninguno.
+  </Plus>
+  <Plus title="Cada afirmación tiene su fuente.">
+    Las fases y los patrones llevan los identificadores de sus notas, comprobados: existentes,
+    dentro del periodo, no excluidas.
+  </Plus>
+  <Plus title="Las citas son exactas.">
+    Un fragmento entre comillas debe ser una subcadena de la nota; si no, se rechaza.
+  </Plus>
+  <Plus title="Leer, no diagnosticar.">
+    Nada de vocabulario clínico, ningún consejo no pedido. El estado de ánimo es «estimado, leído en
+    las palabras». Los pasajes sensibles cuentan en las cifras pero nunca se citan.
+  </Plus>
+  <Plus title="Un hueco sigue siendo un hueco.">
+    ¿Muy pocas notas? El bloque lo dice, en lugar de rellenar.
+  </Plus>
+</PlusList>
+
+Si una salida no pasa los validadores, el modelo tiene derecho a un solo intento más, con la lista de sus errores. Al segundo fallo, se conserva la versión anterior del boletín o, en su defecto, solo los bloques calculados. Las salidas son estructuradas (esquema JSON impuesto por la API), la parte fija del prompt se guarda en caché y cada prompt lleva su versión.
+
+### Un boletín es una lista de bloques
+
+Cada bloque tiene un tipo y una versión. Unos se calculan (estado de ánimo, momentos de escritura, temas), otros se redactan (en resumen, fases, patrones, para releer). La maquetación por escala es una configuración aparte: se reordena u oculta un bloque sin tocar el prompt.
+
+```json
+{
+  "scale": "week",
+  "periodKey": "2026-W41",
+  "pipelineVersion": "recul@1.0.0",
+  "blocks": [
+    { "type": "summary", "v": 1 },
+    { "type": "mood_chart", "v": 1 },
+    { "type": "phases", "v": 1 }
+  ]
+}
+```
+
+La app ignora limpiamente un tipo que no conoce, y un bloque genérico en Markdown permite probar una idea sin una nueva versión de la app. Un último bloque nunca pasa por el modelo: si una nota expresa una angustia fuerte, el boletín muestra un mensaje sobrio y recursos de ayuda del país en el que estoy.
+
+<Callout label="prueba real · «solo el recuento de notas»">
+  Mis primeros boletines reales solo mostraban cifras. El repliegue a los bloques calculados hacía
+  su trabajo, pero en silencio: ni la pantalla ni los registros decían por qué faltaba el texto.
+  Ahora cada boletín lleva sus motivos, una línea bajo el boletín hecha de nombres de campos y de
+  códigos, nunca de una palabra de una nota. Un repliegue silencioso es un fallo de experiencia.
+</Callout>
+
+</Section>
+
+<Section n="06" label="importación" title="Dos años de Notion que repatriar">
+
+Un cuaderno que toma distancia sin mi historial no habría tenido gran cosa que releer. Mis notas desde 2024 viven en subpáginas de Notion, una por año o por periodo, y tenían que entrar en pensee como si se hubieran escrito allí: fechadas, vinculadas a su día, sincronizadas y después analizadas.
+
+El analizador lee los bloques de la API de Notion, no una exportación en Markdown: la negrita es fiable ahí, y es ella la que suele marcar la hora. Hubo que lidiar con dos épocas de escritura.
+
+<Definitions
+  items={[
+    [
+      "2024–2025",
+      "Días en inglés («Tuesday 31 December»), la hora sola en un párrafo en negrita, horas a menudo decrecientes, balances mensuales colocados entre dos días.",
+    ],
+    [
+      "2026",
+      "Días en francés, la hora al principio del párrafo («10h24 :»), a veces con una etiqueta, horas crecientes.",
+    ],
+  ]}
+/>
+
+Los títulos de los días casi nunca llevan el año: se deduce del título de la subpágina, «2024» o «janvier 2026 → octobre 2026». Cuando un título da el día de la semana, sirve de control; si no encaja, la app señala una anomalía y propone la fecha más cercana que corresponda. El analizador tolera una errata por palabra: «Thuesday» sigue siendo un martes. Las anomalías se resuelven en la app, una a una, antes de que se escriba nada.
+
+La lectura avanza por tramos de cuatro minutos como máximo, cada uno en una petición ordinaria. Cada lote de cien bloques se guarda en la misma transacción que el cursor de Notion de su página: una interrupción solo pierde el lote en curso. Un bloqueo con plazo garantiza un único lector, y el tick horario continúa la importación cuando la app está cerrada.
+
+El análisis de este historial no pasa por la ejecución del lunes. Lo lanzo a mano, en lotes de 50, 200 o 1000 notas enviados a la API Message Batches de Claude, que cuesta la mitad: el coste estimado se muestra antes del envío, y el coste real después.
+
+</Section>
+
+<Section n="07" label="privacidad" title="Íntimo, y por lo tanto protegido">
+
+Cada decisión técnica se juzga con una pregunta: ¿qué pasa si se pierde este teléfono, si este servidor sufre una filtración, si alguien lee este registro de errores?
+
+<PlusList>
+  <Plus title="Base de datos cifrada en el dispositivo">
+    con SQLCipher. La clave, 32 bytes aleatorios, se queda en el llavero de iOS, nunca copiada en
+    iCloud ni en otro dispositivo.
+  </Plus>
+  <Plus title="Face ID">
+    al abrir y tras cinco minutos en segundo plano, con la vista previa oculta en el selector de
+    apps.
+  </Plus>
+  <Plus title="Registros sin contenido.">
+    Identificadores, contadores, duraciones, códigos de error. Una prueba comprueba que el logger
+    elimina cualquier campo de texto.
+  </Plus>
+  <Plus title="Cada ruta filtrada por usuario.">
+    Una prueba lee los archivos de rutas y falla si alguna olvida la protección.
+  </Plus>
+  <Plus title="Una nota excluida con una pulsación larga">
+    ya nunca se envía al modelo. Las notificaciones siguen siendo genéricas, y el lugar se redondea
+    a un kilómetro.
+  </Plus>
+  <Plus title="Ninguna nota real en el repositorio.">
+    Las pruebas se ejecutan sobre semanas inventadas, escritas para cubrir los casos difíciles.
+  </Plus>
+</PlusList>
+
+La concesión es asumida: no hay cifrado de extremo a extremo. Un servidor ciego no podría ejecutar el Recul. Para una herramienta de un solo usuario, basta con un servidor de confianza; si la app se abriera a otras personas, sería la primera decisión que reabrir.
+
+</Section>
+
+<Section n="08" label="método" title="Construir desde un teléfono">
+
+Quería poder llevar este proyecto sin ordenador: un editor de código en mi teléfono, GitHub para el código, Vercel y EAS para compilar en la nube. Eso impuso un método.
+
+Primero las especificaciones, antes de cualquier línea de código. Catorce documentos: visión, arquitectura, modelo de datos, editor, sincronización, Recul, design system, pantallas, seguridad, pruebas, despliegue, hoja de ruta en diez hitos, importación. Después las maquetas, nueve pantallas en modo día y noche, dibujadas con mi identidad visual. Y por último dos archivos que lo sostienen todo: las reglas de trabajo y `PROGRESS.md`, el punto de reanudación.
+
+Cada sesión de trabajo parte de `PROGRESS.md` y de la tarea que señala, y termina actualizando el registro: lo que se ha hecho, los comandos de comprobación y su resultado, lo que _no_ se ha comprobado, y una única tarea siguiente, lo bastante precisa como para retomarla en frío.
+
+</Section>
+
+<Diagram
+  src="/posts/pensee/schema-methode"
+  width={1040}
+  height={480}
+  alt="Ciclo de trabajo: especificaciones y maquetas, después PROGRESS.md que da la siguiente tarea, una sesión de desarrollo, la CI, el despliegue, la prueba y los comentarios desde el teléfono, que actualizan las especificaciones."
+  caption="El ciclo de trabajo. Cuando el código debe apartarse de las especificaciones, primero se actualiza la especificación, con un ADR si la decisión es estructural."
+/>
+
+<Stats
+  items={[
+    ["duración", "2 días"],
+    ["commits", "119"],
+    ["líneas de ts", "~34 000"],
+    ["pruebas", "~800"],
+    ["adr", "10"],
+  ]}
+/>
+
+<Section>
+
+### Pruebas que sustituyen al simulador
+
+Sin un Mac a mano, las pruebas son mis ojos. Vitest para los paquetes y la API (Postgres en memoria con PGlite), Jest para la app, un paquete de extremo a extremo que ejecuta el código real del teléfono contra las rutas reales de la API, y nueve recorridos de Maestro para las pantallas. Una prueba comprueba incluso que cada botón tenga una etiqueta y un área táctil de al menos 44 pt: encontró un interruptor nativo de 31 pt.
+
+### Mi papel: probar, informar, decidir
+
+Las herramientas aceleran la escritura del código; las decisiones siguen siendo mías. La cadencia del Recul, su coste, lo que debe recibir Notion, lo que importa de verdad. Y los comentarios de las pruebas, contados tal cual.
+
+<Definitions
+  stacked
+  items={[
+    [
+      "«No recibo ninguna notificación, no sé cuánto dura, puedo volver a lanzar el mismo.»",
+      "La ruta de actualización respondía al final de la ejecución, hasta cinco minutos, cuando el teléfono se rendía a los veinte segundos. Ahora responde enseguida, rechaza un duplicado, y la pantalla sigue la ejecución con un reloj: «Actualización en curso · 1:07».",
+    ],
+  ]}
+/>
+
+</Section>
+
+<Section n="09" label="balance" title="Lo que me llevo">
+
+<PlusList>
+  <Plus title="Una especificación precisa vale más que una larga explicación.">
+    Se relee, se corrige y sirve de contrato en cada sesión.
+  </Plus>
+  <Plus title="Escribir lo que no se ha comprobado.">
+    Es la línea más útil del registro: dice dónde mirar en la primera prueba.
+  </Plus>
+  <Plus title="Separar las cifras de las palabras hace que una IA sea verificable.">
+    El modelo redacta, el código cuenta y controla.
+  </Plus>
+  <Plus title="El oficio se desplaza hacia el arbitraje.">
+    Elegir, decidir entre coste, comodidad y confianza: el papel de puente que me gusta ejercer
+    entre los equipos, ejercido esta vez entre el producto y su técnica.
+  </Plus>
+</PlusList>
+
+</Section>

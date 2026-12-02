@@ -24,7 +24,6 @@ const en = {
     toggleLanguage: "Change language",
     breadcrumb: "Breadcrumb",
     toggleTheme: "Switch between day and night mode",
-    otherLanguage: "Version française",
     themeLight: "Light",
     themeDark: "Dark",
     themeSystem: "System",

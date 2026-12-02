@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import { parseRichText } from "@/lib/helpers/rich-text";
 import { type LegalBlock, type LegalSection } from "@/lib/models/legal";
 import en from "@/locales/en";
+import es from "@/locales/es";
 import fr from "@/locales/fr";
 import { cgv as cgvEn } from "@/locales/legal/cgv.en";
+import { cgv as cgvEs } from "@/locales/legal/cgv.es";
 import { cgv as cgvFr } from "@/locales/legal/cgv.fr";
 import {
   normalize,
@@ -93,6 +95,7 @@ const shapeOf = (sections: LegalSection[]) => {
 const TERMS = [
   { locale: "fr", source: "cgv.fr.md", terms: cgvFr },
   { locale: "en", source: "cgv.en.md", terms: cgvEn },
+  { locale: "es", source: "cgv.es.md", terms: cgvEs },
 ] as const;
 
 describe.each(TERMS)("general terms of service in $locale", ({ locale, source, terms }) => {
@@ -145,7 +148,7 @@ describe.each(TERMS)("general terms of service in $locale", ({ locale, source, t
   });
 
   it("are the terms of the page in that language", () => {
-    expect({ fr, en }[locale].cgv.terms).toBe(terms);
+    expect({ fr, en, es }[locale].cgv.terms).toBe(terms);
   });
 });
 
@@ -176,6 +179,23 @@ describe("English terms of service", () => {
   it("call article 5 the Client obligations, Client with a capital C in French", () => {
     expect(cgvFr.sections[4].title).toBe("Obligations du Client");
     expect(cgvEn.sections[4].title).toBe("Client obligations");
+  });
+});
+
+describe("Spanish terms of service", () => {
+  it("have the structure, anchors and links of the French original", () => {
+    expect(shapeOf(cgvEs.sections)).toEqual(shapeOf(cgvFr.sections));
+    expect(linksOf(cgvEs.sections)).toEqual(
+      linksOf(cgvFr.sections).map((href) => href.replace("/fr/", "/es/")),
+    );
+    expect(cgvEs.identity.map((row) => row.key)).toHaveLength(cgvFr.identity.length);
+  });
+
+  it("say on the page and in the source that the French version prevails", () => {
+    const header = normalize(readLegalSource("cgv.es.md").split(/^## /m)[0]);
+
+    expect(header).toContain(normalize(es.cgv.notice));
+    expect(normalize(es.cgv.notice)).toContain("prevalece la versión francesa");
   });
 });
 
@@ -236,20 +256,20 @@ describe("legal notice", () => {
     }
   });
 
-  it("withholds the e-invoicing sentence in both languages until Valentin chooses the tool", () => {
+  it("withholds the e-invoicing sentence in every language until Valentin chooses the tool", () => {
     // TODO(e-invoicing): when the sentence is back, check it here instead.
-    for (const dictionary of [fr, en]) {
+    for (const dictionary of [fr, en, es]) {
       const text = JSON.stringify(dictionary.legal.sections);
 
       expect(text).not.toMatch(
-        /facturation électronique|e-invoicing|\[\[|compléter|to be completed/,
+        /facturation électronique|e-invoicing|facturación electrónica|\[\[|compléter|to be completed|completar/,
       );
     }
 
     expect(readLegalSource("mentions-legales.fr.md")).toContain(WITHHELD_FROM_NOTICE.trim());
   });
 
-  it("has the same structure and anchors in English", () => {
+  it("has the same structure and anchors in English and in Spanish", () => {
     const shape = (sectionsOf: LegalSection[]) =>
       sectionsOf.map((section) => ({
         id: section.id,
@@ -261,9 +281,14 @@ describe("legal notice", () => {
         ),
       }));
 
-    expect(shape(en.legal.sections)).toEqual(shape(fr.legal.sections));
-    expect(linksOf(en.legal.sections)).toEqual(
-      linksOf(fr.legal.sections).map((href) => href.replace("/fr/", "/en/")),
-    );
+    for (const [locale, dictionary] of [
+      ["en", en],
+      ["es", es],
+    ] as const) {
+      expect(shape(dictionary.legal.sections)).toEqual(shape(fr.legal.sections));
+      expect(linksOf(dictionary.legal.sections)).toEqual(
+        linksOf(fr.legal.sections).map((href) => href.replace("/fr/", `/${locale}/`)),
+      );
+    }
   });
 });

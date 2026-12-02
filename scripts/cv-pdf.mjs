@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
-const LOCALES = ["fr", "en"];
+const LOCALES = ["fr", "en", "es"];
 const PORT = 3217;
 const BASE_URL = `http://localhost:${PORT}`;
 

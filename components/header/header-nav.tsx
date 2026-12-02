@@ -7,19 +7,30 @@ import { cn } from "@/lib/utils/cn";
 
 export type HeaderNavItem = { label: string; href: string };
 
+/** Where a language link goes from a page without a version in that language. */
+export type LanguageFallbacks = {
+  /** Pages without a version in that language, and where to go instead. */
+  paths: Record<string, string>;
+  /** Where a post not listed in that language goes. */
+  post: string;
+  /** The posts listed in that language. Protected posts are never named here. */
+  otherPosts: string[];
+};
+
+export type HeaderNavLanguage = {
+  locale: Locale;
+  /** Name of the version, written in its own language. */
+  label: string;
+  fallbacks: LanguageFallbacks;
+};
+
 type HeaderNavProps = {
   locale: Locale;
-  otherLocale: Locale;
   items: HeaderNavItem[];
-  /** Name of the language link, written in the other language. */
-  otherLocaleLabel: string;
+  /** Every language of the site, the current one included, in the order shown. */
+  languages: HeaderNavLanguage[];
+  languagesLabel: string;
   menuLabel: string;
-  /**
-   * Where the language link goes from a page without a version in the other language:
-   * `paths` lists such pages, and any post whose path is not in `otherPosts` (the posts
-   * listed in the other language) goes to `post`. Protected posts are never named here.
-   */
-  languageFallbacks: { paths: Record<string, string>; post: string; otherPosts: string[] };
 };
 
 const ONE_YEAR_IN_SECONDS = 60 * 60 * 24 * 365;
@@ -34,20 +45,23 @@ const linkClass = "no-underline hover:text-accent";
 /** Header links. A client component only to know the current path. */
 const HeaderNavComponent = ({
   locale,
-  otherLocale,
   items,
-  otherLocaleLabel,
+  languages,
+  languagesLabel,
   menuLabel,
-  languageFallbacks,
 }: HeaderNavProps) => {
   const pathname = usePathname();
-  const translated = pathname.replace(`/${locale}`, `/${otherLocale}`);
   const isPost = new RegExp(`^/${locale}/posts/[^/]+/$`).test(pathname);
-  const otherLocalePath =
-    languageFallbacks.paths[pathname] ??
-    (isPost && !languageFallbacks.otherPosts.includes(translated)
-      ? languageFallbacks.post
-      : translated);
+
+  /** The same page in another language, or its fallback when it has no version there. */
+  const getPath = (target: Locale, fallbacks: LanguageFallbacks) => {
+    const translated = pathname.replace(`/${locale}`, `/${target}`);
+
+    return (
+      fallbacks.paths[pathname] ??
+      (isPost && !fallbacks.otherPosts.includes(translated) ? fallbacks.post : translated)
+    );
+  };
 
   return (
     <nav aria-label={menuLabel}>
@@ -68,19 +82,35 @@ const HeaderNavComponent = ({
           );
         })}
         <li>
-          <Link
-            href={otherLocalePath}
-            hrefLang={otherLocale}
-            lang={otherLocale}
-            // The accessible name keeps the visible text, then says where the link goes.
-            aria-label={`fr · en, ${otherLocaleLabel}`}
-            className={cn(linkClass, "text-muted")}
-            onClick={() => {
-              saveLocale(otherLocale);
-            }}
+          <ul
+            aria-label={languagesLabel}
+            className="flex list-none items-center gap-x-1.5 text-muted"
           >
-            fr · en
-          </Link>
+            {languages.map((language, index) => (
+              <li key={language.locale} className="flex items-center gap-x-1.5">
+                {index > 0 && <span aria-hidden="true">·</span>}
+                {language.locale === locale ? (
+                  <span lang={language.locale} aria-current="true" className="text-text">
+                    {language.locale}
+                  </span>
+                ) : (
+                  <Link
+                    href={getPath(language.locale, language.fallbacks)}
+                    hrefLang={language.locale}
+                    lang={language.locale}
+                    // The accessible name keeps the visible code, then says where it goes.
+                    aria-label={`${language.locale}, ${language.label}`}
+                    className={cn(linkClass, "text-muted")}
+                    onClick={() => {
+                      saveLocale(language.locale);
+                    }}
+                  >
+                    {language.locale}
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
         </li>
       </ul>
     </nav>

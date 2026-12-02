@@ -53,6 +53,13 @@ describe("buildLotusPayload", () => {
     });
   });
 
+  it("leaves out a locale lotus does not accept, and keeps the lead", () => {
+    const payload = buildLotusPayload(makeLead({ locale: "es" }));
+
+    expect(payload).not.toHaveProperty("locale");
+    expect(payload.need).toBe(buildLotusPayload(makeLead({ locale: "fr" })).need);
+  });
+
   it("leaves out what the lead does not have", () => {
     const payload = buildLotusPayload(makeLead({ company: null, timeline: null, source: null }));
 

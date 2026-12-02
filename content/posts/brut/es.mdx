@@ -1,0 +1,385 @@
+{/* Spanish translation of fr.mdx, the reference, made on 2026-12-02 at Valentin's request. Same components and images; alt texts and captions translated. */}
+
+<Shot
+  src="/posts/brut/accueil.webp"
+  width={1440}
+  height={900}
+  variant="hero"
+  alt="Inicio del sitio de BRUT: logotipo, el eslogan «C’est bon parce que c’est vrai» (está bueno porque es de verdad) y el botón «dónde estamos esta semana», sobre la imagen de espera del vídeo."
+  caption="La parte superior del inicio, sobre su imagen de espera: un vídeo a pantalla completa toma el relevo en cuanto puede reproducirse."
+/>
+
+<ProjectSheet
+  rows={[
+    ["cliente", "BRUT, «la bouchée française», food truck en Tours (Francia)"],
+    ["rol", "Diseño, desarrollo, acompañamiento del cliente."],
+    ["periodo", "20 sept. → 14 oct. 2026, al ritmo de los comentarios del cliente"],
+    [
+      "stack",
+      "Next.js 16, Tailwind v4, shadcn/ui · Neon · Vercel, BotID, Web Analytics · Brevo · Tiptap",
+    ],
+    [
+      "en cifras",
+      "47 commits, ~14 000 líneas de TypeScript, 137 pruebas, 19 páginas de documentación",
+    ],
+  ]}
+  status="En línea"
+  link={["mangezbrut.fr", "https://www.mangezbrut.fr"]}
+/>
+
+<Section n="01" label="contexto" title="Un camión, cinco direcciones">
+
+BRUT vende bocados fritos, crujientes por fuera y tiernos por dentro, tres recetas y una sola salsa, desde un camión que cada semana se instala en un lugar distinto del área metropolitana de Tours. La primera pregunta de un cliente no es «¿qué es esto?», sino «¿dónde están esta semana?».
+
+El encargo cabía en cuatro verbos: decir dónde encontrar el camión, abrir el apetito, conseguir suscriptores para anunciar las fechas, conseguir opiniones. Una restricción lo organizó todo: yo me iba un año al extranjero. El fundador tenía que poder cambiar una fecha, un precio o una foto sin mí, y sin romper nada.
+
+</Section>
+
+<Section n="02" label="producto" title="Lo que ve el visitante">
+
+Una página de inicio que se lee de arriba abajo como una visita al camión: un vídeo, el ritual (coge, moja, muerde), las tres recetas, la carta, las ubicaciones, la newsletter, el contacto. Se montaron tres versiones de esta página una al lado de otra para que el cliente eligiera; ganó la tercera.
+
+</Section>
+
+<Shot
+  src="/posts/brut/recettes.webp"
+  width={1440}
+  height={1350}
+  alt="El ritual en tres pasos numerados, y después las tres recetas y la salsa, cada una con su foto en primer plano."
+  caption="El ritual y las recetas. Al pasar el ratón, o al tocar en el teléfono, cada foto muestra el interior del bocado."
+/>
+
+<Section>
+
+### Las ubicaciones, sin mapa interactivo
+
+La primera versión usaba un mapa de Leaflet. Se sustituyó por un plano ilustrado del área metropolitana, una simple imagen, con marcadores numerados: más ligero, más bonito y más legible para cinco puntos. Cada marcador abre una burbuja con el periodo, el lugar y el horario.
+
+Las fechas se introducen con un inicio y un fin: las ubicaciones pasadas desaparecen solas, sin que nadie tenga que quitarlas. Y «Ir» no elige por el visitante: le propone Google Maps, Mapas de Apple o copiar la dirección.
+
+</Section>
+
+<Shot
+  src="/posts/brut/emplacements.webp"
+  width={1440}
+  height={1070}
+  alt="Sección «dónde encontrarnos»: plano ilustrado del área de Tours con cinco marcadores numerados, y la lista de fechas con lugar, horario y enlace «Ir»."
+  caption="«Cinco fechas, siete semanas, un camión.» Cada número de la lista corresponde a un marcador del plano."
+/>
+
+<Section>
+
+La página `/menu` retoma el diseño de la carta impresa del camión, para que en línea se encuentre exactamente lo que se lee en el mostrador.
+
+</Section>
+
+<Shot
+  src="/posts/brut/carte.webp"
+  width={1440}
+  height={1330}
+  alt="Página /menu: las tres recetas con su color, los menús y las bebidas, presentados como la carta impresa del camión."
+  caption="La carta en línea. Cada precio se modifica en el panel de administración."
+/>
+
+<Section n="03" label="arquitectura" title="La arquitectura">
+
+Un sitio corporativo, pero con todo su contenido en base de datos. La ecuación por resolver: páginas tan rápidas como las de un sitio estático, y modificables como en un CMS, sin pagar un CMS.
+
+</Section>
+
+<Diagram
+  src="/posts/brut/schema-architecture"
+  width={1040}
+  height={600}
+  alt="Arquitectura del sitio de BRUT: el visitante recibe páginas prerrenderizadas desde la caché del contenido, sin consultas a la base de datos. Los formularios pasan por rutas de API protegidas por BotID y escriben en Neon, y después en Brevo. El fundador modifica el contenido en /admin; «Publicar» renueva la caché. Una tarea nocturna resincroniza Brevo."
+  caption="El visitante nunca toca la base de datos: recibe páginas prerrenderizadas. Solo los formularios escriben, y solo una publicación renueva la caché."
+/>
+
+<Section>
+
+La pieza central es una única función de lectura, marcada con `"use cache"` y etiquetada `site-content` gracias a los Cache Components de Next.js 16. Las páginas públicas se prerrenderizan con su resultado y se sirven desde el CDN. El botón «Publicar» del panel invalida esa etiqueta: la visita siguiente vuelve a leer la base de datos, y después todo el mundo recibe la nueva versión. El sitemap y los datos estructurados siguen el mismo ciclo.
+
+Si la base de datos no responde, el sitio muestra los valores por defecto escritos en el código y vuelve a intentarlo unos minutos después. Nunca se cae porque Neon tosa.
+
+</Section>
+
+<Section n="04" label="admin" title="Un panel pensado para el camión">
+
+El panel de administración es la mitad del proyecto, y la que el fundador usa cada semana. Cabe en dos pantallas: un tablero para saber cómo va todo, y la edición del contenido para cambiar lo que ven los visitantes. Retoma la identidad visual del sitio, para que se sienta en casa y no en un back-office.
+
+### El tablero: todo, de un vistazo
+
+Arriba, cuatro cifras con su tendencia a treinta días: suscriptores de la newsletter, mensajes recibidos, opiniones de clientes, nota media. Debajo, la actividad día a día, con los tres formularios apilados; un clic en una cifra aísla su curva. Todos los cálculos los hace la base de datos, con una consulta por bloque: nada se vuelve a contar en el navegador.
+
+</Section>
+
+<Shot
+  src="/posts/brut/admin-tableau.webp"
+  width={1440}
+  height={900}
+  alt="Tablero del panel: cuatro cifras clave con su tendencia a treinta días, y después un gráfico de barras apiladas con la actividad por día."
+  caption="La parte superior del tablero. Los datos de estas capturas son ficticios: el panel real sigue siendo privado."
+/>
+
+<Section>
+
+### Lo que dicen las opiniones
+
+Las opiniones del código QR no acaban en una hoja de cálculo que nadie vuelve a leer. El tablero las lee por él: reparto de las notas, proporción de clientes que volverían, precio, espera y trato en un mismo gráfico, nota de cada receta, ubicaciones más citadas. Una frase señala el punto débil del momento, «Punto a vigilar: el precio», para que no tenga que buscarlo.
+
+</Section>
+
+<Shot
+  src="/posts/brut/admin-avis.webp"
+  width={1440}
+  height={900}
+  alt="Análisis de las opiniones: reparto de las notas, proporción de clientes que volverían, notas sobre el precio, la espera y el trato, nota por receta y por ubicación."
+  caption="El análisis de las opiniones: notas, regreso, experiencia, productos y ubicaciones. Los gráficos son los de shadcn/ui, con los colores de la identidad de BRUT."
+/>
+
+<Section>
+
+Más abajo, la procedencia de los suscriptores y los motivos de los mensajes, las visitas del sitio leídas en Vercel Web Analytics, y luego el detalle línea a línea: suscriptores, mensajes y opiniones en pestañas, con alta, modificación, eliminación y exportación a CSV o Excel. Un botón resincroniza la newsletter con Brevo cuando se necesite.
+
+### La edición del contenido: un esquema, formularios
+
+Todos los textos, precios, fechas y rutas de fotos se describen una sola vez, en un esquema. Ese esquema genera las diecisiete secciones del formulario, valida lo introducido en el servidor y da tipos al contenido que leen los componentes. Cada campo lleva una ayuda escrita para el fundador, no para un desarrollador: «La ubicación desaparece del sitio al día siguiente». Añadir un campo es una línea de esquema y un valor por defecto; el formulario se adapta solo.
+
+</Section>
+
+<Shots caption="Dos de las diecisiete secciones: la cabecera del inicio, con su editor limitado a la negrita, y las ubicaciones, que se pueden reordenar. El botón «Publicar en el sitio» sigue visible en la parte superior de la pantalla.">
+  <Shot
+    src="/posts/brut/admin-contenu.webp"
+    width={1440}
+    height={900}
+    alt="Edición del contenido, sección de la cabecera del inicio: campos de texto y editor limitado a la negrita, botón «Publicar en el sitio» arriba."
+  />
+  <Shot
+    src="/posts/brut/admin-dates.webp"
+    width={1440}
+    height={900}
+    alt="Edición del contenido, sección de las ubicaciones: cada fecha con inicio, fin, lugar, dirección y horario, reordenable."
+  />
+</Shots>
+
+<Section>
+
+<PlusList>
+  <Plus title="Guardar no es publicar.">
+    El fundador prepara varias secciones, las revisa y solo las pone en línea cuando quiere. Una
+    línea en la parte superior de la pantalla indica siempre si el sitio muestra la última versión.
+  </Plus>
+  <Plus title="Negrita, y nada más.">
+    Los eslóganes como «C’est bon parce que c’est vrai.» pasan por un editor Tiptap limitado a la
+    negrita, guardado como texto, nunca como HTML. Imposible romper la maquetación.
+  </Plus>
+  <Plus title="Protegido dos veces.">
+    Una contraseña en la entrada, y luego una comprobación en cada página y cada acción: nunca se
+    confía solo en la puerta de entrada. Páginas fuera de los buscadores, nunca en caché, ningún
+    dato de suscriptores en los registros.
+  </Plus>
+</PlusList>
+
+</Section>
+
+<Section n="05" label="formularios" title="Suscriptores, opiniones, mensajes">
+
+Tres formularios, un solo camino. Cada envío pasa por Vercel BotID, un campo trampa invisible y un tiempo mínimo de cumplimentación, y se escribe en Neon antes que nada. Después, los suscriptores se copian en Brevo, tras responder al visitante; las bajas vuelven por webhook, y una tarea nocturna lo resincroniza todo. Existe una sola lista de suscriptores, se inscriba uno donde se inscriba.
+
+Las opiniones llegan por un código QR pegado en el camión. La página que abre no está en la navegación ni en los buscadores: dos minutos, una nota, las recetas probadas. El botón hacia las opiniones de Google se muestra a todo el mundo, sea cual sea la nota: es una exigencia de Google, y es más honesto.
+
+</Section>
+
+<Screens caption="La página del código QR y la página de opiniones, en el teléfono. Las opiniones y los mensajes también llegan por correo al camión, con una línea en su hoja de cálculo.">
+  <Screen
+    src="/posts/brut/qr.webp"
+    alt="Página /qr en el teléfono: enlaces al sitio, a la página de opiniones, a la newsletter y a Instagram."
+  />
+  <Screen
+    src="/posts/brut/avis.webp"
+    alt="Página /avis en el teléfono: nota en estrellas, recetas probadas y botón hacia las opiniones de Google."
+  />
+</Screens>
+
+<Section n="06" label="acabados" title="Los detalles que cuentan">
+
+<PlusList>
+  <Plus title="Un vídeo que arranca de verdad.">
+    Dos codificaciones (HEVC para las pantallas Retina, H.264 como respaldo), una versión girada un
+    cuarto de vuelta para los teléfonos en vertical, una imagen de espera desenfocada. Y un fallo de
+    iOS descubierto: un elemento de vídeo sin fuente en el renderizado del servidor hacía aparecer
+    el botón de reproducción nativo.
+  </Plus>
+  <Plus title="Fotos preparadas a mano.">
+    1600 px de ancho para las pantallas de alta densidad, perfil sRGB, compresión mozjpeg: un vídeo
+    original de 254 MB se quedó en unos quince megabytes.
+  </Plus>
+  <Plus title="Las funciones en Fráncfort,">
+    junto a la base de datos, en lugar de en Estados Unidos por defecto.
+  </Plus>
+  <Plus title="Dos auditorías antes de decir «terminado».">
+    Primero rendimiento y seguridad (una vulnerabilidad crítica corregida con una actualización de
+    Next.js, cabeceras de seguridad), y después una auditoría normativa: política de privacidad
+    completa, mediador de consumo, proveedores identificados.
+  </Plus>
+  <Plus title="Un posicionamiento local.">
+    Datos estructurados de establecimiento de restauración y de carta, generados a partir del
+    contenido, y un sitemap fechado con la última publicación.
+  </Plus>
+</PlusList>
+
+</Section>
+
+<Section n="07" label="rendimiento" title="Medir, y después aligerar">
+
+El sitio de un food truck se consulta de pie, en un teléfono, con el 4G que se encuentra en un aparcamiento. Así que lo medí en malas condiciones: Lighthouse, un teléfono de gama media emulado, un 4G lento simulado, tres pasadas por página en producción, y la mediana. Después aligeré lo que pesaba y volví a medir.
+
+</Section>
+
+<Stats
+  items={[
+    ["puntuación móvil", "87 → 98"],
+    ["lcp del inicio", "4,0 → 2,4 s"],
+    ["peso sin vídeo", "−44 %"],
+    ["imágenes", "−55 %"],
+    ["ordenador", "100 / 100"],
+  ]}
+/>
+
+<Diagram
+  src="/posts/brut/perf-scores"
+  width={1040}
+  height={600}
+  alt="Puntuación de rendimiento de Lighthouse en móvil, antes y después: inicio 87 y luego 98, /menu 92 y luego 100, /avis 91 y luego 100, /qr 92 y luego 99. En ordenador, 100 en todas."
+  caption="Las cuatro páginas públicas, antes y después de la versión 1.1.0. En ordenador, la puntuación ya era de 100 en todas, y así siguió."
+/>
+
+<Section>
+
+El punto débil era el LCP, el tiempo que tarda en mostrarse el elemento visible más grande: 4 segundos en el inicio, por encima de los 2,5 s que Google considera buenos. Con la versión 1.1.0, las cuatro páginas quedan por debajo del umbral.
+
+</Section>
+
+<Diagram
+  src="/posts/brut/perf-lcp"
+  width={1040}
+  height={600}
+  alt="LCP en móvil antes y después: inicio 4,0 y luego 2,4 s, /menu 3,3 y luego 1,9 s, /avis 3,5 y luego 1,8 s, /qr 3,3 y luego 2,0 s. Las cuatro páginas quedan por debajo del umbral de 2,5 s."
+  caption="LCP en móvil, mediana de tres pasadas. En el inicio, el elemento medido es el título de la parte superior."
+/>
+
+<Section>
+
+### Cinco cambios, nada visible
+
+<PlusList>
+  <Plus title="Imágenes en AVIF,">
+    con WebP como respaldo: la foto de La Bête pasa de 210 a 83 KB.
+  </Plus>
+  <Plus title="Una sola imagen de espera para el vídeo,">
+    en una etiqueta `picture` que elige la horizontal o la vertical, en lugar de dos imágenes
+    precargadas.
+  </Plus>
+  <Plus title="Logotipos del tamaño adecuado.">
+    Sin atributo `sizes`, se descargaban a 1920 px de ancho para mostrarse entre 72 y 360 px.
+  </Plus>
+  <Plus title="El vídeo después de la página.">
+    Solo se coloca una vez cargada la página, y nunca en modo de ahorro de datos, en 2G, ni cuando
+    el visitante pide reducir las animaciones.
+  </Plus>
+  <Plus title="La fuente cursiva ya no se precarga:">
+    el navegador solo descarga lo que se muestra.
+  </Plus>
+</PlusList>
+
+</Section>
+
+<Diagram
+  src="/posts/brut/perf-poids"
+  width={1040}
+  height={600}
+  alt="Peso del inicio en móvil sin el vídeo: 1557 KB antes, 870 KB después, es decir, −44 %. Imágenes 989 y luego 447 KB, fuentes 292 y luego 148 KB, JavaScript 226 KB sin cambios."
+  caption="Sin el vídeo, el inicio pasa de 1557 a 870 KB. El JavaScript no se ha movido: toda la ganancia viene de las imágenes y las fuentes."
+/>
+
+<Diagram
+  src="/posts/brut/perf-video"
+  width={1040}
+  height={600}
+  alt="Solicitudes de red del inicio en una pasada de cada versión. Antes, el vídeo arranca a los 0,37 s, mientras se cargan las imágenes. Después, arranca a los 2,39 s, una vez cargadas las imágenes."
+  caption="Una pasada de cada versión, solicitudes de red observadas. Antes, el vídeo de 10 MB salía mientras se cargaban las imágenes; con la 1.1.0, espera a que termine la carga y ya no le disputa el ancho de banda a lo que se muestra."
+/>
+
+<Section>
+
+### Lo que probé y después descarté
+
+<PlusList>
+  <Plus title="El CSS dentro del HTML.">
+    Se ganaba un viaje de ida y vuelta por la red, pero el CSS se copiaba en la carga RSC: el HTML
+    comprimido del inicio pasaba de 17 a 65 KB.
+  </Plus>
+  <Plus title="El vídeo recodificado.">
+    10 MB se quedaban en 4, a costa de bloques visibles en las burbujas de la fritura. Una
+    recodificación se hace desde el original en 4K, no desde el archivo publicado.
+  </Plus>
+  <Plus title="Una fuente más ligera.">
+    Quitar el eje de tamaño óptico de Newsreader dividía la fuente por dos, pero cambiaba el dibujo
+    de los títulos grandes. Ganó la elección tipográfica.
+  </Plus>
+</PlusList>
+
+<Callout label="método">
+  Lighthouse 13.5, tres pasadas por página en producción, se toma la mediana. Móvil: Moto G Power
+  emulado, 4G lento simulado, procesador ralentizado cuatro veces. Ningún desplazamiento de diseño
+  (CLS 0), un servidor que responde en 5 a 16 ms gracias a las páginas prerrenderizadas,
+  accesibilidad de 96 a 100, buenas prácticas y SEO a 100 en las páginas indexadas.
+</Callout>
+
+</Section>
+
+<Section n="08" label="traspaso" title="Pasar el testigo">
+
+Para lo que va más allá del panel, preparé un traspaso a alguien que no programa. Un archivo de instrucciones para un asistente de código: hablar sin jerga, anunciar antes de actuar, una pregunta cada vez, proponer siempre el panel antes de tocar el código, y no publicar nunca sin un «sí» explícito. Basta con abrir la carpeta y escribir «publícalo» o «cambia el precio de la caja de 5».
+
+Detrás, la red de seguridad: una documentación de una página por tema, un registro donde cada petición cabe en una línea, y 137 pruebas (unitarias, y después recorridos en ordenador y teléfono) que se ejecutan en cada push, además de pruebas de humo sobre el sitio en línea tras cada puesta en producción.
+
+<PullQuote>Mi objetivo: que mis clientes sean autónomos.</PullQuote>
+
+</Section>
+
+<Stats
+  items={[
+    ["duración", "3 semanas"],
+    ["commits", "47"],
+    ["líneas de ts", "~14 000"],
+    ["pruebas", "137"],
+    ["páginas de doc.", "19"],
+  ]}
+/>
+
+<Section n="09" label="balance" title="Lo que me llevo">
+
+<PlusList>
+  <Plus title="Mostrar en lugar de describir.">
+    Tres versiones en línea una al lado de otra decidieron en un día lo que una reunión no habría
+    decidido.
+  </Plus>
+  <Plus title="Lo más simple suele ganar.">
+    Una imagen en lugar de un mapa interactivo, la negrita en lugar de un editor enriquecido.
+  </Plus>
+  <Plus title="Los comentarios del cliente son la hoja de ruta.">
+    El registro cuenta decenas, cada uno anotado en una línea con los archivos que tocó.
+  </Plus>
+  <Plus title="La documentación forma parte del entregable.">
+    Es ella la que hace autónomo al sitio, mucho más que el código.
+  </Plus>
+  <Plus title="Medir antes de optimizar.">
+    Tres pasadas, un teléfono lento simulado, y pistas descartadas cuando la ganancia costaba más de
+    lo que aportaba.
+  </Plus>
+</PlusList>
+
+Fotos, vídeo y plano: sus autores, citados en el sitio de BRUT.
+
+</Section>

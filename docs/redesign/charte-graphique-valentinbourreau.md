@@ -21,7 +21,7 @@ Cette charte sert de référence unique pour tous les supports : site web, CV PD
 - **Ce qui me distingue :** le rôle de pont entre les services (produit, design, marketing, technique). Le dire simplement, une fois, sans surenchère.
 - **Ton :** direct, factuel, à la première personne, phrases courtes. Pas de superlatifs (« passionné », « expert reconnu »), pas de jargon RH (« confirmé », « expert »).
 - **Casse :** casse normale dans les textes. Minuscules uniquement dans les éléments en police mono (fil d'Ariane, titres de section, étiquettes).
-- **Langue :** français par défaut, anglais en version miroir. Le sélecteur de langue est textuel (« fr · en »), jamais un drapeau.
+- **Langue :** français par défaut, anglais et espagnol en versions miroir. Le sélecteur de langue est textuel (« fr · en · es »), jamais un drapeau.
 
 ## 3. Logo
 

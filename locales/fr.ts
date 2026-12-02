@@ -25,7 +25,6 @@ const fr: Dictionary = {
     toggleLanguage: "Changer de langue",
     breadcrumb: "Fil d’Ariane",
     toggleTheme: "Passer en mode jour ou nuit",
-    otherLanguage: "English version",
     themeLight: "Clair",
     themeDark: "Sombre",
     themeSystem: "Système",

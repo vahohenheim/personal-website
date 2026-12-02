@@ -10,21 +10,26 @@ export const POST_BODIES: Partial<Record<string, Partial<Record<Locale, PostBody
   brut: {
     fr: () => import("@/content/posts/brut/fr.mdx"),
     en: () => import("@/content/posts/brut/en.mdx"),
+    es: () => import("@/content/posts/brut/es.mdx"),
   },
   lotus: {
     fr: () => import("@/content/posts/lotus/fr.mdx"),
     en: () => import("@/content/posts/lotus/en.mdx"),
+    es: () => import("@/content/posts/lotus/es.mdx"),
   },
   "headless-commerce": {
     fr: () => import("@/content/posts/headless-commerce/fr.mdx"),
     en: () => import("@/content/posts/headless-commerce/en.mdx"),
+    es: () => import("@/content/posts/headless-commerce/es.mdx"),
   },
   pensee: {
     fr: () => import("@/content/posts/pensee/fr.mdx"),
     en: () => import("@/content/posts/pensee/en.mdx"),
+    es: () => import("@/content/posts/pensee/es.mdx"),
   },
   "example-draft": {
     fr: () => import("@/content/posts/example-draft/fr.mdx"),
     en: () => import("@/content/posts/example-draft/en.mdx"),
+    es: () => import("@/content/posts/example-draft/es.mdx"),
   },
 };

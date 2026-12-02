@@ -155,11 +155,11 @@ export const config = {
     // BotID proxy, every file with an extension, and URLs that already start with a
     // locale (those pages are served by the CDN without running this function). The
     // matcher must be a literal: keep the locales in line with LOCALES.
-    "/((?!api|_next|admin|apple-icon(?:/|$)|149e9513-01fa-4fb0-aad4-566afd725d1b|en(?:/|$)|fr(?:/|$)|.*\\..*).*)",
+    "/((?!api|_next|admin|apple-icon(?:/|$)|149e9513-01fa-4fb0-aad4-566afd725d1b|en(?:/|$)|fr(?:/|$)|es(?:/|$)|.*\\..*).*)",
     // Protected posts (`visibility: "protected"` in lib/constants/posts.ts): the page in
     // every locale, what lies below it, and its images. One pair of lines per post; a test
     // checks that every protected post is listed. Literal, like the line above.
-    "/:locale(en|fr)/posts/headless-commerce:rest(.*)",
+    "/:locale(en|fr|es)/posts/headless-commerce:rest(.*)",
     "/posts/headless-commerce/:path*",
   ],
 };

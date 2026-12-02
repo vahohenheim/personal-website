@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { PAGE_IDS, PAGES } from "@/lib/constants/pages";
 import { getPageTexts } from "@/lib/helpers/metadata";
+import { LOCALE_LINK_LABELS, LOCALE_LINK_ORDER, LOCALES } from "@/lib/i18n/config";
 import { LEAD_NEEDS, LEAD_STATUSES, LEAD_TIMELINES } from "@/lib/models/lead";
 import en from "@/locales/en";
+import es from "@/locales/es";
 import fr from "@/locales/fr";
 
 /** Every path of an object, to compare the shape of the two dictionaries. */
@@ -12,12 +14,13 @@ const keysOf = (value: unknown, prefix = ""): string[] =>
     : [prefix];
 
 describe("dictionaries", () => {
-  it("have the same keys in both languages", () => {
+  it("have the same keys in every language", () => {
     expect(keysOf(fr).sort()).toEqual(keysOf(en).sort());
+    expect(keysOf(es).sort()).toEqual(keysOf(en).sort());
   });
 
   it("have a label for every need and every timeline of the form", () => {
-    for (const dictionary of [fr, en]) {
+    for (const dictionary of [fr, en, es]) {
       expect(Object.keys(dictionary.contact.need.options).sort()).toEqual([...LEAD_NEEDS].sort());
       expect(Object.keys(dictionary.contact.details.timelines).sort()).toEqual(
         [...LEAD_TIMELINES].sort(),
@@ -26,7 +29,7 @@ describe("dictionaries", () => {
   });
 
   it("keep meta descriptions under 155 characters", () => {
-    for (const dictionary of [fr, en]) {
+    for (const dictionary of [fr, en, es]) {
       for (const page of PAGE_IDS) {
         const { title, description } = getPageTexts(page, dictionary);
 
@@ -34,6 +37,13 @@ describe("dictionaries", () => {
         expect(description.length, `${page}: ${description}`).toBeLessThanOrEqual(155);
       }
     }
+  });
+});
+
+describe("language links", () => {
+  it("list every locale once, each with its own name", () => {
+    expect([...LOCALE_LINK_ORDER].sort()).toEqual([...LOCALES].sort());
+    expect(Object.keys(LOCALE_LINK_LABELS).sort()).toEqual([...LOCALES].sort());
   });
 });
 

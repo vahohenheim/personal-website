@@ -21,6 +21,15 @@ describe("proxy: language redirect", () => {
     expect(location(response)).toBe("http://localhost/fr/");
   });
 
+  it("sends a Spanish-speaking browser to the Spanish site", () => {
+    expect(location(proxy(request("/", { "accept-language": "es-MX,es;q=0.9,en;q=0.7" })))).toBe(
+      "http://localhost/es/",
+    );
+    expect(location(proxy(request("/offre/", { cookie: "NEXT_LOCALE=es" })))).toBe(
+      "http://localhost/es/offre/",
+    );
+  });
+
   it("falls back to English", () => {
     expect(location(proxy(request("/resume/", { "accept-language": "de" })))).toBe(
       "http://localhost/en/resume/",
@@ -36,6 +45,7 @@ describe("proxy: language redirect", () => {
 
   it("leaves a localized URL alone", () => {
     expect(proxy(request("/fr/resume/"))).toBeUndefined();
+    expect(proxy(request("/es/resume/"))).toBeUndefined();
   });
 
   // The matcher is a literal: it must name every locale of lib/i18n/config.ts.
@@ -93,7 +103,9 @@ describe("proxy: protected posts", () => {
   // The matcher is a literal: every protected post of the registry must be in it.
   it("names every protected post in its matcher", () => {
     for (const protectedSlug of getProtectedSlugs()) {
-      expect(config.matcher).toContain(`/:locale(en|fr)/posts/${protectedSlug}:rest(.*)`);
+      expect(config.matcher).toContain(
+        `/:locale(${LOCALES.join("|")})/posts/${protectedSlug}:rest(.*)`,
+      );
       expect(config.matcher).toContain(`/posts/${protectedSlug}/:path*`);
     }
   });
@@ -101,10 +113,15 @@ describe("proxy: protected posts", () => {
   it("shows the password form in place of the post, without cache or indexing", () => {
     configure();
 
-    for (const path of [`/fr/posts/${slug}/`, `/fr/posts/${slug}`, `/en/posts/${slug}/`]) {
+    for (const path of [
+      `/fr/posts/${slug}/`,
+      `/fr/posts/${slug}`,
+      `/en/posts/${slug}/`,
+      `/es/posts/${slug}/`,
+    ]) {
       const response = proxy(request(path));
 
-      expect(rewrittenTo(response), path).toMatch(new RegExp(`/(fr|en)/unlock/${slug}/$`));
+      expect(rewrittenTo(response), path).toMatch(new RegExp(`/(fr|en|es)/unlock/${slug}/$`));
       expect(response?.headers.get("x-robots-tag")).toBe("noindex, nofollow");
       expect(response?.headers.get("cache-control")).toBe("private, no-store");
     }

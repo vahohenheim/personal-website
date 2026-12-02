@@ -19,7 +19,7 @@ related_code:
   - ../../tests/unit/lotus-forward.test.ts
   - ../../tests/unit/lotus-sync.test.ts
   - ../../tests/smoke/lotus.test.ts
-last_updated: 2026-10-17
+last_updated: 2026-12-02
 ---
 
 # Lotus sync
@@ -99,9 +99,14 @@ minutes. `signLotusBody` is checked against the test vector of the contract in
 | `company`                  | left out when empty                                                              |
 | `need`                     | the **French label** of the need (`contact.need.options` in `locales/fr.ts`)     |
 | `timeline`                 | the French label of the timeline, left out when empty                            |
-| `locale`                   | `fr` or `en`: the language to answer the visitor in                              |
+| `locale`                   | `fr` or `en`: the language to answer the visitor in; left out for a Spanish lead |
 | `referrer`                 | `lead.source`, left out when empty                                               |
 | `submittedAt`              | `lead.createdAt` (ISO 8601): a lead sent a day late keeps its real date in lotus |
+
+lotus accepts `fr` and `en` only and refuses any other `locale` (400). A lead sent from the
+Spanish site is therefore forwarded without its locale (`LOTUS_LOCALES` in
+`lib/lotus/forward.ts`): it is synced, and its message tells the language. Once the lotus
+contract accepts `es`, add it to `LOTUS_LOCALES`.
 
 Labels are French whatever the language of the visitor: lotus is a French interface and
 does not know the codes of this site. **Never sent:** the IP address, the user agent, the

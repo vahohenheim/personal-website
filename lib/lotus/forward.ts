@@ -17,10 +17,17 @@ export type LotusPayload = {
   company?: string;
   need: string;
   timeline?: string;
-  locale: string;
+  locale?: string;
   referrer?: string;
   submittedAt: string;
 };
+
+/**
+ * Languages lotus knows how to answer in. Its contract accepts `fr` or `en` and refuses any
+ * other value, so the locale of a lead in another language (Spanish) is left out: the lead
+ * still reaches lotus, and its message tells the language.
+ */
+const LOTUS_LOCALES: readonly string[] = ["fr", "en"];
 
 /** Identifier of a lead on the lotus side. It makes sending a lead twice harmless. */
 export const getExternalId = (id: number) => `site-${id}`;
@@ -38,7 +45,7 @@ export const buildLotusPayload = (lead: Lead): LotusPayload => ({
   ...(lead.company && { company: lead.company }),
   need: fr.contact.need.options[lead.need],
   ...(lead.timeline && { timeline: fr.contact.details.timelines[lead.timeline] }),
-  locale: lead.locale,
+  ...(LOTUS_LOCALES.includes(lead.locale) && { locale: lead.locale }),
   ...(lead.source && { referrer: lead.source }),
   submittedAt: lead.createdAt,
 });

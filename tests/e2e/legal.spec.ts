@@ -174,12 +174,14 @@ test.describe("footer", () => {
       await page.goto(path);
 
       const footer = page.getByRole("contentinfo");
-      const french = path.startsWith("/fr/");
+      const names = {
+        fr: { legal: "mentions légales", terms: "cgv" },
+        en: { legal: "legal notice", terms: "terms" },
+        es: { legal: "aviso legal", terms: "condiciones" },
+      }[path.slice(1, 3) as "fr" | "en" | "es"];
 
-      await expect(
-        footer.getByRole("link", { name: french ? "mentions légales" : "legal notice" }),
-      ).toBeVisible();
-      await expect(footer.getByRole("link", { name: french ? "cgv" : "terms" })).toBeVisible();
+      await expect(footer.getByRole("link", { name: names.legal })).toBeVisible();
+      await expect(footer.getByRole("link", { name: names.terms })).toBeVisible();
       await expect(
         footer.getByText("Valentin Bourreau EI · siren 130\u202f933\u202f922"),
       ).toBeVisible();

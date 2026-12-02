@@ -42,7 +42,7 @@ const unlock = (password: string) =>
 
 describe("posts", () => {
   it.each(
-    ["fr", "en"].flatMap((locale) => [
+    ["fr", "en", "es"].flatMap((locale) => [
       `/${locale}/posts/`,
       ...PUBLIC_POSTS.map((slug) => `/${locale}/posts/${slug}/`),
     ]),
@@ -96,6 +96,7 @@ describe("posts", () => {
   it.each([
     ["fr", "lire l’article"],
     ["en", "read the post"],
+    ["es", "leer el artículo"],
   ])(
     "lists the %s posts on the home page, in the feed and in the sitemap, never the protected one",
     async (locale, readPost) => {

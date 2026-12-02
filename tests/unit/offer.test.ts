@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DAY_RATES, HOME_SERVICES, SERVICES } from "@/lib/constants/offer";
 import { formatEuros, formatPrice, formatStartingPrice, getService } from "@/lib/helpers/offer";
 import en from "@/locales/en";
+import es from "@/locales/es";
 import fr from "@/locales/fr";
 
 // French prices use narrow non-breaking spaces between thousands and a non-breaking space
@@ -13,6 +14,12 @@ describe("prices", () => {
   it("are written in the typography of each language", () => {
     expect(formatEuros(1900, "fr")).toBe(`1${NNBSP}900${NBSP}€`);
     expect(formatEuros(1900, "en")).toBe("€1,900");
+    // Spanish groups thousands from five digits only, with a dot.
+    expect(formatEuros(1900, "es")).toBe(`1900${NBSP}€`);
+    expect(formatEuros(19000, "es")).toBe(`19.000${NBSP}€`);
+    expect(formatPrice({ type: "from", amount: 9000 }, "es", es.offre.price)).toBe(
+      `desde 9000${NBSP}€`,
+    );
   });
 
   it("show a unit, a range or a quote as on the page", () => {

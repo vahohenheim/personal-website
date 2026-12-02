@@ -1,8 +1,7 @@
 import { SITE_NAME, SITE_URL } from "@/lib/constants/site";
 import { getFeedPath, getIndexablePosts, getPostsPath, getPostUrl } from "@/lib/helpers/posts";
+import { DICTIONARIES } from "@/lib/i18n/all-dictionaries";
 import { hasLocale, LOCALES } from "@/lib/i18n/config";
-import en from "@/locales/en";
-import fr from "@/locales/fr";
 
 // Built once with the site, like the pages it lists.
 export const dynamic = "force-static";
@@ -10,8 +9,6 @@ export const dynamic = "force-static";
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }
-
-const DICTIONARIES = { en, fr };
 
 const escape = (text: string) =>
   text

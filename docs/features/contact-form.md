@@ -13,7 +13,8 @@ related_code:
   - ../../next.config.ts
   - ../../locales/fr.ts
   - ../../locales/en.ts
-last_updated: 2026-11-04
+  - ../../locales/es.ts
+last_updated: 2026-12-02
 ---
 
 # Contact form
@@ -83,7 +84,7 @@ fault also gets `aria-invalid`.
 | `server_error`                                                         | the insert failed                                                     |
 | `network`                                                              | the request never reached the server (client only)                    |
 
-A new code needs its text in both locale files: the type `ContactErrorCode` and the
+A new code needs its text in every locale file: the type `ContactErrorCode` and the
 dictionary keep them in line.
 
 ## API contract
@@ -98,7 +99,7 @@ dictionary keep them in line.
 | `name`      | string          | up to 80 characters                                                                                  |
 | `email`     | string          | lowercased, validated                                                                                |
 | `company`   | string or empty | up to 120 characters                                                                                 |
-| `locale`    | string          | `fr` or `en`                                                                                         |
+| `locale`    | string          | `fr`, `en` or `es`                                                                                   |
 | `website`   | string          | honeypot: must be empty                                                                              |
 | `startedAt` | number          | time the dialog was opened, in milliseconds                                                          |
 | `source`    | string or empty | where the visitor came from, 80 characters at most ([conversion.md](conversion.md#origin-of-a-lead)) |

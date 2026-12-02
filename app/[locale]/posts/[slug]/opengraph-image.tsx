@@ -2,9 +2,8 @@ import { ImageResponse } from "next/og";
 import { POSTS } from "@/lib/constants/posts";
 import { loadGeist, loadGeistMono } from "@/lib/helpers/og-fonts";
 import { getPost, isProtected } from "@/lib/helpers/posts";
+import { DICTIONARIES } from "@/lib/i18n/all-dictionaries";
 import { hasLocale } from "@/lib/i18n/config";
-import en from "@/locales/en";
-import fr from "@/locales/fr";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -13,8 +12,6 @@ export const alt = "Valentin Bourreau";
 export function generateStaticParams() {
   return POSTS.map((post) => ({ slug: post.slug }));
 }
-
-const DICTIONARIES = { en, fr };
 
 /**
  * Sharing image of a post, in day mode: breadcrumb, title, project. A protected post

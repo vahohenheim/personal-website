@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 
-/** Every public page, in both languages where it exists. */
+/** Every public page, in every language where it exists. */
 export const PUBLIC_PAGES = [
   "/fr/",
   "/en/",
@@ -21,6 +21,15 @@ export const PUBLIC_PAGES = [
   "/en/posts/brut/",
   "/en/posts/lotus/",
   "/en/posts/pensee/",
+  "/es/",
+  "/es/resume/",
+  "/es/offre/",
+  "/es/legal/",
+  "/es/cgv/",
+  "/es/posts/",
+  "/es/posts/brut/",
+  "/es/posts/lotus/",
+  "/es/posts/pensee/",
 ] as const;
 
 /** WCAG 2.2 A and AA, as checked by axe on the page as it is now. */

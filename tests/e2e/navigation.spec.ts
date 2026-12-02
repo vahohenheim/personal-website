@@ -63,7 +63,7 @@ test.describe("language", () => {
     context,
   }) => {
     await page.goto("/fr/resume/");
-    await page.getByRole("link", { name: "fr · en, English version" }).click();
+    await page.getByRole("link", { name: "en, English version" }).click();
 
     await expect(page).toHaveURL("/en/resume/");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -80,15 +80,32 @@ test.describe("language", () => {
 
   test("goes from a post to its translation, and back", async ({ page }) => {
     await page.goto("/fr/posts/brut/");
-    await page.getByRole("link", { name: "fr · en, English version" }).click();
+    await page.getByRole("link", { name: "en, English version" }).click();
 
     await expect(page).toHaveURL("/en/posts/brut/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       /^BRUT, the website of a truck/,
     );
 
-    await page.getByRole("link", { name: "fr · en, Version française" }).click();
+    await page.getByRole("link", { name: "fr, Version française" }).click();
     await expect(page).toHaveURL("/fr/posts/brut/");
+  });
+
+  test("offers the three languages, the current one shown and not linked", async ({ page }) => {
+    await page.goto("/es/offre/");
+
+    const languages = page.getByRole("list", { name: "Cambiar de idioma" });
+
+    await expect(languages).toHaveText(/fr\s*·\s*en\s*·\s*es/);
+    await expect(languages.getByRole("link")).toHaveCount(2);
+    await expect(languages.locator('[aria-current="true"]')).toHaveText("es");
+
+    await page.getByRole("link", { name: "fr, Version française" }).click();
+    await expect(page).toHaveURL("/fr/offre/");
+    await page.getByRole("link", { name: "es, Versión en español" }).click();
+    await expect(page).toHaveURL("/es/offre/");
+    await expect(page.locator("html")).toHaveAttribute("lang", "es");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Oferta");
   });
 
   test.describe("for a browser in English", () => {

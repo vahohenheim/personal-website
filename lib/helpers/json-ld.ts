@@ -28,6 +28,7 @@ import { SKILLS } from "@/lib/constants/skills";
 import { SOCIAL_NETWORKS } from "@/lib/constants/social-network";
 import { getPageTexts, getPageUrl } from "@/lib/helpers/metadata";
 import { getPostImageUrl, getPosts, getPostUrl, toIsoDuration } from "@/lib/helpers/posts";
+import { DICTIONARIES } from "@/lib/i18n/all-dictionaries";
 import { type Locale } from "@/lib/i18n/config";
 import { getLocale } from "@/lib/i18n/dictionaries";
 import { type Company } from "@/lib/models/company";
@@ -36,14 +37,9 @@ import { type Price } from "@/lib/models/offer";
 import { type LocalizedPost, type PostProject } from "@/lib/models/post";
 import { type School } from "@/lib/models/school";
 import { getPostOutline } from "@/lib/posts/source";
-import en, { type Dictionary } from "@/locales/en";
-import fr from "@/locales/fr";
+import { type Dictionary } from "@/locales/en";
 
 type Context = { locale: Locale; dictionary: Dictionary };
-
-// Read directly rather than through the request, so that the graph of any page in any
-// language can be built, and tested, outside a request.
-const DICTIONARIES: Record<Locale, Dictionary> = { en, fr };
 
 const getContext = (locale: Locale): Context => ({ locale, dictionary: DICTIONARIES[locale] });
 

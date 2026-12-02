@@ -35,7 +35,7 @@ related_code:
   - ../../components/processing-list/processing-list.tsx
   - ../../components/rich-text/rich-text.tsx
   - ../../components/legal-links/legal-links.tsx
-last_updated: 2026-11-04
+last_updated: 2026-12-02
 ---
 
 # Components
@@ -63,7 +63,7 @@ The blocks of the design (profile sheet, project card, changelog entry…) are b
 | Component                                   | Role                                                                                                                                                                                                                                                                                                                                                        |
 | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `HeaderComponent`                           | Logotype `valentinbourreau`, then the mono nav and the theme button. It wraps on small screens: no hidden menu.                                                                                                                                                                                                                                             |
-| `HeaderNavComponent`                        | `cv · projets · articles · contact`, and the `fr · en` link to the same page in the other language. The current page is in the accent colour with `aria-current`.                                                                                                                                                                                           |
+| `HeaderNavComponent`                        | `cv · projets · articles · offre · contact`, and the `fr · en · es` list: the current language in the text colour with `aria-current`, the others linking to the same page. The current page is in the accent colour with `aria-current`.                                                                                                                   |
 | `ThemeToggleComponent`                      | 44 px square button, half-filled circle, forces the other mode.                                                                                                                                                                                                                                                                                             |
 | `HeadingComponent`                          | Every heading: `level` (1 to 3) for the outline, `variant` (`display`, `display-compact`, `title`, `subhead`, `label`) for the look. See [styling.md](styling.md#headings).                                                                                                                                                                                 |
 | `PageHeaderComponent`                       | The top of every page: trail, `h1`, lead, meta line, then the page's own blocks. `avatar` on the home page and the resume; `compact` on a post.                                                                                                                                                                                                             |

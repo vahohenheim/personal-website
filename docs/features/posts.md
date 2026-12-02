@@ -46,7 +46,7 @@ related_code:
   - ../../proxy.ts
   - ../../next.config.ts
   - ../../instrumentation-client.ts
-last_updated: 2026-10-16
+last_updated: 2026-12-02
 ---
 
 # Posts
@@ -111,7 +111,7 @@ the proxy bundle.
 
 ## Writing and publishing a post, end to end
 
-1. **Write** `content/posts/<slug>/fr.mdx` (and `en.mdx` if it is translated). Start with
+1. **Write** `content/posts/<slug>/fr.mdx` (and `en.mdx`, `es.mdx` if it is translated). Start with
    an MDX comment if useful, then the first visual (`variant="hero"`), the project sheet,
    and numbered `<Section>`s. The title and the lead come from the registry: do not repeat
    them. Headings inside a section start at `###` (the section title is the `h2`).
@@ -144,7 +144,8 @@ a closing tag, such as a `<Plus>` item, counts as prose. Post pages are pre-rend
 
 Rules:
 
-- Every published post exists in French and in English (translated with Valentin, same
+- Every published post exists in French, English and Spanish (English translated with
+  Valentin; Spanish translated from the French at his request on 2 December 2026, same
   images: the screenshots and diagrams stay in French, their alt texts and captions are
   translated). A post may still exist in one language only. Its `hreflang` alternates, the sitemap and the
   header language link follow: from a post without a translation, the language link goes
